@@ -1,0 +1,5901 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RODA - Tu Asistente Personal de Mantenimiento Vehicular</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            colors: {
+              "roda-orange": "#F93800",
+              "roda-blue": "#000E7A",
+            },
+          },
+        },
+      };
+    </script>
+    <style>
+      @import url("https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap");
+      body {
+        font-family: "Inter", sans-serif;
+      }
+
+      .gradient-bg {
+        background: linear-gradient(135deg, #000e7a 0%, #f93800 100%);
+      }
+
+      /* Loading Animation */
+      .loading-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #000e7a 0%, #f93800 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        z-index: 9999;
+        transition: opacity 1s ease-out;
+      }
+
+      .speedometer {
+        width: 200px;
+        height: 200px;
+        border: 8px solid rgba(255, 255, 255, 0.3);
+        border-radius: 50%;
+        position: relative;
+        margin-bottom: 30px;
+      }
+
+      .speedometer::before {
+        content: "";
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 4px;
+        height: 80px;
+        background: white;
+        transform-origin: bottom center;
+        transform: translate(-50%, -100%) rotate(0deg);
+        animation: speedNeedle 3s ease-in-out forwards;
+      }
+
+      .speed-number {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        color: white;
+        font-size: 2rem;
+        font-weight: bold;
+      }
+
+      @keyframes speedNeedle {
+        0% {
+          transform: translate(-50%, -100%) rotate(-90deg);
+        }
+        100% {
+          transform: translate(-50%, -100%) rotate(90deg);
+        }
+      }
+
+      .feature-icons {
+        display: flex;
+        gap: 20px;
+        opacity: 0;
+        animation: showIcons 1s ease-out 2.5s forwards;
+      }
+
+      .feature-icon {
+        width: 60px;
+        height: 60px;
+        background: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        animation: bounceIn 0.6s ease-out;
+      }
+
+      .feature-icon:nth-child(1) {
+        animation-delay: 2.6s;
+      }
+      .feature-icon:nth-child(2) {
+        animation-delay: 2.8s;
+      }
+      .feature-icon:nth-child(3) {
+        animation-delay: 3s;
+      }
+      .feature-icon:nth-child(4) {
+        animation-delay: 3.2s;
+      }
+      .feature-icon:nth-child(5) {
+        animation-delay: 3.4s;
+      }
+
+      @keyframes showIcons {
+        to {
+          opacity: 1;
+        }
+      }
+
+      @keyframes bounceIn {
+        0% {
+          transform: scale(0) rotate(180deg);
+          opacity: 0;
+        }
+        50% {
+          transform: scale(1.2) rotate(90deg);
+        }
+        100% {
+          transform: scale(1) rotate(0deg);
+          opacity: 1;
+        }
+      }
+
+      /* Advanced Map Simulator */
+      .map-simulator {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .road-network {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+
+      .road {
+        position: absolute;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+      }
+
+      .road.horizontal {
+        height: 4px;
+        width: 100%;
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.6) 0,
+          rgba(255, 255, 255, 0.6) 20px,
+          transparent 20px,
+          transparent 40px
+        );
+      }
+
+      .road.vertical {
+        width: 4px;
+        height: 100%;
+        background-image: repeating-linear-gradient(
+          0deg,
+          rgba(255, 255, 255, 0.6) 0,
+          rgba(255, 255, 255, 0.6) 20px,
+          transparent 20px,
+          transparent 40px
+        );
+      }
+
+      .road.diagonal {
+        width: 141%;
+        height: 4px;
+        transform-origin: left center;
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.6) 0,
+          rgba(255, 255, 255, 0.6) 20px,
+          transparent 20px,
+          transparent 40px
+        );
+      }
+
+      .road-1 {
+        top: 20%;
+        animation: roadShift 8s linear infinite;
+      }
+      .road-2 {
+        top: 60%;
+        animation: roadShift 10s linear infinite reverse;
+      }
+      .road-3 {
+        left: 25%;
+        animation: roadShiftVertical 12s linear infinite;
+      }
+      .road-4 {
+        left: 75%;
+        animation: roadShiftVertical 9s linear infinite reverse;
+      }
+      .road-5 {
+        top: 40%;
+        transform: rotate(45deg);
+        animation: roadShift 15s linear infinite;
+      }
+
+      @keyframes roadShift {
+        0% {
+          transform: translateX(-100px);
+        }
+        100% {
+          transform: translateX(100px);
+        }
+      }
+
+      @keyframes roadShiftVertical {
+        0% {
+          transform: translateY(-100px);
+        }
+        100% {
+          transform: translateY(100px);
+        }
+      }
+
+      .moving-vehicles {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+
+      .vehicle-dot {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        box-shadow: 0 0 10px rgba(255, 255, 255, 0.5);
+      }
+
+      .v1 {
+        top: 20%;
+        animation: moveHorizontal1 6s linear infinite;
+      }
+
+      .v2 {
+        top: 60%;
+        animation: moveHorizontal2 8s linear infinite reverse;
+      }
+
+      .v3 {
+        left: 25%;
+        animation: moveVertical1 7s linear infinite;
+      }
+
+      .v4 {
+        left: 75%;
+        animation: moveVertical2 9s linear infinite reverse;
+      }
+
+      .v5 {
+        animation: moveDiagonal 12s linear infinite;
+      }
+
+      @keyframes moveHorizontal1 {
+        0% {
+          left: -10px;
+        }
+        100% {
+          left: calc(100% + 10px);
+        }
+      }
+
+      @keyframes moveHorizontal2 {
+        0% {
+          left: calc(100% + 10px);
+        }
+        100% {
+          left: -10px;
+        }
+      }
+
+      @keyframes moveVertical1 {
+        0% {
+          top: -10px;
+        }
+        100% {
+          top: calc(100% + 10px);
+        }
+      }
+
+      @keyframes moveVertical2 {
+        0% {
+          top: calc(100% + 10px);
+        }
+        100% {
+          top: -10px;
+        }
+      }
+
+      @keyframes moveDiagonal {
+        0% {
+          left: -10px;
+          top: 35%;
+        }
+        100% {
+          left: calc(100% + 10px);
+          top: 45%;
+        }
+      }
+
+      .service-points {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+
+      .service-point {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        background: rgba(249, 56, 0, 0.8);
+        border-radius: 50%;
+        animation: servicePulse 2s ease-in-out infinite;
+      }
+
+      .sp1 {
+        top: 15%;
+        left: 20%;
+        animation-delay: 0s;
+      }
+      .sp2 {
+        top: 30%;
+        left: 70%;
+        animation-delay: 0.5s;
+      }
+      .sp3 {
+        top: 70%;
+        left: 30%;
+        animation-delay: 1s;
+      }
+      .sp4 {
+        top: 85%;
+        left: 80%;
+        animation-delay: 1.5s;
+      }
+
+      @keyframes servicePulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(249, 56, 0, 0.7);
+        }
+        50% {
+          transform: scale(1.2);
+          box-shadow: 0 0 0 10px rgba(249, 56, 0, 0);
+        }
+      }
+
+      /* Floating Icons */
+      .floating-icons {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        pointer-events: none;
+      }
+
+      .floating-icon {
+        position: absolute;
+        color: white;
+        opacity: 0.8;
+        animation: floatIcon 4s ease-in-out infinite;
+      }
+
+      .icon-1 {
+        top: 15%;
+        left: 10%;
+        animation-delay: 0s;
+      }
+      .icon-2 {
+        top: 25%;
+        right: 15%;
+        animation-delay: 0.8s;
+      }
+      .icon-3 {
+        top: 45%;
+        left: 5%;
+        animation-delay: 1.6s;
+      }
+      .icon-4 {
+        top: 65%;
+        right: 10%;
+        animation-delay: 2.4s;
+      }
+      .icon-5 {
+        bottom: 25%;
+        left: 15%;
+        animation-delay: 3.2s;
+      }
+      .icon-6 {
+        bottom: 15%;
+        right: 20%;
+        animation-delay: 4s;
+      }
+
+      @keyframes floatIcon {
+        0%,
+        100% {
+          transform: translateY(0px) rotate(0deg);
+          opacity: 0.6;
+        }
+        25% {
+          transform: translateY(-15px) rotate(5deg);
+          opacity: 0.9;
+        }
+        50% {
+          transform: translateY(-25px) rotate(-5deg);
+          opacity: 1;
+        }
+        75% {
+          transform: translateY(-15px) rotate(3deg);
+          opacity: 0.9;
+        }
+      }
+
+      /* 3D Device Styles */
+      .device-container {
+        perspective: 1000px;
+        width: 400px;
+        height: 600px;
+        position: relative;
+      }
+
+      .device-3d {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        transform-style: preserve-3d;
+        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        opacity: 0;
+        transform: rotateY(-90deg) scale(0.8);
+      }
+
+      .device-3d.active {
+        opacity: 1;
+        transform: rotateY(0deg) scale(1);
+      }
+
+      /* Phone 3D */
+      .phone-3d {
+        width: 300px;
+        height: 600px;
+        left: 50px;
+      }
+
+      .phone-body {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+        border-radius: 30px;
+        padding: 15px;
+        position: relative;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transform: rotateX(5deg) rotateY(-5deg);
+        animation: phoneFloat 6s ease-in-out infinite;
+      }
+
+      @keyframes phoneFloat {
+        0%,
+        100% {
+          transform: rotateX(5deg) rotateY(-5deg) translateY(0px);
+        }
+        50% {
+          transform: rotateX(5deg) rotateY(-5deg) translateY(-10px);
+        }
+      }
+
+      .phone-screen-3d {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #000, #1a1a1a);
+        border-radius: 20px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.5);
+      }
+
+      .phone-button {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.3);
+        border-radius: 2px;
+      }
+
+      /* Tablet 3D */
+      .tablet-3d {
+        width: 380px;
+        height: 500px;
+        left: 10px;
+        top: 50px;
+      }
+
+      .tablet-body {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+        border-radius: 20px;
+        padding: 20px;
+        position: relative;
+        box-shadow: 0 30px 60px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        transform: rotateX(10deg) rotateY(-10deg);
+        animation: tabletFloat 7s ease-in-out infinite;
+      }
+
+      @keyframes tabletFloat {
+        0%,
+        100% {
+          transform: rotateX(10deg) rotateY(-10deg) translateY(0px);
+        }
+        50% {
+          transform: rotateX(10deg) rotateY(-10deg) translateY(-15px);
+        }
+      }
+
+      .tablet-screen-3d {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #f8f9fa, #e9ecef);
+        border-radius: 15px;
+        overflow: hidden;
+        position: relative;
+        box-shadow: inset 0 0 30px rgba(0, 0, 0, 0.1);
+      }
+
+      /* Laptop 3D */
+      .laptop-3d {
+        width: 400px;
+        height: 300px;
+        top: 150px;
+      }
+
+      .laptop-body {
+        width: 100%;
+        height: 100%;
+        position: relative;
+        transform: rotateX(15deg) rotateY(-15deg);
+        animation: laptopFloat 8s ease-in-out infinite;
+      }
+
+      @keyframes laptopFloat {
+        0%,
+        100% {
+          transform: rotateX(15deg) rotateY(-15deg) translateY(0px);
+        }
+        50% {
+          transform: rotateX(15deg) rotateY(-15deg) translateY(-20px);
+        }
+      }
+
+      .laptop-screen-3d {
+        width: 100%;
+        height: 200px;
+        background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+        border-radius: 10px 10px 0 0;
+        padding: 15px;
+        position: relative;
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4),
+          inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+
+      .laptop-content {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(135deg, #1a1a2e, #16213e);
+        border-radius: 5px;
+        overflow: hidden;
+        position: relative;
+      }
+
+      .laptop-keyboard {
+        width: 100%;
+        height: 100px;
+        background: linear-gradient(145deg, #2a2a2a, #1a1a1a);
+        border-radius: 0 0 10px 10px;
+        padding: 10px;
+        box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.3);
+      }
+
+      .keyboard-row {
+        display: flex;
+        justify-content: center;
+        gap: 5px;
+        margin-top: 20px;
+      }
+
+      .key {
+        width: 30px;
+        height: 20px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 3px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      /* Device Selector */
+      .device-btn {
+        color: #666;
+        background: transparent;
+        border: none;
+        cursor: pointer;
+      }
+
+      .device-btn.active {
+        background: linear-gradient(135deg, #000e7a, #f93800);
+        color: white;
+      }
+
+      /* Phone Interface Elements */
+      .status-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 10px 15px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        font-size: 12px;
+      }
+
+      .status-icons {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+      }
+
+      .motion-detector {
+        background: rgba(255, 255, 255, 0.95);
+        margin: 10px;
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .motion-status {
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        margin-bottom: 15px;
+      }
+
+      .motion-icon {
+        font-size: 2rem;
+        animation: motionPulse 2s ease-in-out infinite;
+      }
+
+      @keyframes motionPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .motion-text {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .motion-mode {
+        font-weight: bold;
+        color: #000e7a;
+        font-size: 16px;
+      }
+
+      .motion-speed {
+        color: #666;
+        font-size: 14px;
+      }
+
+      .motion-sensors {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .sensor {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+      }
+
+      .sensor-label {
+        font-size: 10px;
+        color: #666;
+      }
+
+      .sensor-indicator {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #ddd;
+        transition: all 0.3s;
+      }
+
+      .sensor-indicator.active {
+        background: #4caf50;
+        box-shadow: 0 0 10px rgba(76, 175, 80, 0.5);
+        animation: sensorPulse 1.5s ease-in-out infinite;
+      }
+
+      @keyframes sensorPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.6;
+        }
+      }
+
+      .live-map {
+        background: linear-gradient(135deg, #4caf50, #8bc34a);
+        margin: 10px;
+        height: 120px;
+        border-radius: 15px;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .map-background {
+        position: absolute;
+        inset: 0;
+        background-image: repeating-linear-gradient(
+            45deg,
+            rgba(255, 255, 255, 0.1) 0,
+            rgba(255, 255, 255, 0.1) 2px,
+            transparent 2px,
+            transparent 20px
+          ),
+          repeating-linear-gradient(
+            -45deg,
+            rgba(255, 255, 255, 0.05) 0,
+            rgba(255, 255, 255, 0.05) 2px,
+            transparent 2px,
+            transparent 20px
+          );
+      }
+
+      .user-location,
+      .vehicle-location {
+        position: absolute;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        box-shadow: 0 0 15px rgba(255, 255, 255, 0.8);
+      }
+
+      .user-location {
+        background: #2196f3;
+        top: 30%;
+        left: 20%;
+        animation: userMove 8s linear infinite;
+      }
+
+      .vehicle-location {
+        background: #ff5722;
+        top: 60%;
+        left: 70%;
+        animation: vehicleMove 6s linear infinite;
+      }
+
+      @keyframes userMove {
+        0% {
+          left: 20%;
+          top: 30%;
+        }
+        25% {
+          left: 40%;
+          top: 40%;
+        }
+        50% {
+          left: 60%;
+          top: 30%;
+        }
+        75% {
+          left: 80%;
+          top: 50%;
+        }
+        100% {
+          left: 20%;
+          top: 30%;
+        }
+      }
+
+      @keyframes vehicleMove {
+        0% {
+          left: 70%;
+          top: 60%;
+        }
+        50% {
+          left: 30%;
+          top: 70%;
+        }
+        100% {
+          left: 70%;
+          top: 60%;
+        }
+      }
+
+      .route-line {
+        position: absolute;
+        top: 50%;
+        left: 0;
+        width: 100%;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.6);
+        background-image: repeating-linear-gradient(
+          90deg,
+          rgba(255, 255, 255, 0.8) 0,
+          rgba(255, 255, 255, 0.8) 10px,
+          transparent 10px,
+          transparent 20px
+        );
+        animation: routeFlow 3s linear infinite;
+      }
+
+      @keyframes routeFlow {
+        0% {
+          transform: translateX(-20px);
+        }
+        100% {
+          transform: translateX(20px);
+        }
+      }
+
+      .vehicle-status {
+        background: rgba(255, 255, 255, 0.95);
+        margin: 10px;
+        border-radius: 15px;
+        padding: 15px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      .vehicle-info {
+        display: flex;
+        flex-direction: column;
+      }
+
+      .vehicle-name {
+        font-weight: bold;
+        color: #000e7a;
+        font-size: 14px;
+      }
+
+      .vehicle-km {
+        color: #666;
+        font-size: 12px;
+      }
+
+      .vehicle-state {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(76, 175, 80, 0.1);
+        border-radius: 20px;
+      }
+
+      .state-icon {
+        font-size: 16px;
+      }
+
+      .state-text {
+        font-size: 12px;
+        color: #4caf50;
+        font-weight: bold;
+      }
+
+      .smart-notification {
+        position: absolute;
+        bottom: 20px;
+        left: 10px;
+        right: 10px;
+        background: rgba(249, 56, 0, 0.95);
+        color: white;
+        border-radius: 15px;
+        padding: 15px;
+        animation: notificationSlide 4s ease-in-out infinite;
+        transform: translateY(100px);
+      }
+
+      @keyframes notificationSlide {
+        0%,
+        80%,
+        100% {
+          transform: translateY(100px);
+          opacity: 0;
+        }
+        10%,
+        70% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .notification-header {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 8px;
+      }
+
+      .notification-title {
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .notification-content {
+        font-size: 12px;
+        line-height: 1.4;
+      }
+
+      /* Tablet Interface */
+      .tablet-content {
+        padding: 20px;
+        height: 100%;
+        color: #333;
+      }
+
+      .dashboard-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #e0e0e0;
+      }
+
+      .dashboard-header h3 {
+        color: #000e7a;
+        font-size: 18px;
+        font-weight: bold;
+      }
+
+      .connection-status {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        color: #4caf50;
+      }
+
+      .status-dot {
+        width: 8px;
+        height: 8px;
+        background: #4caf50;
+        border-radius: 50%;
+        animation: statusPulse 2s ease-in-out infinite;
+      }
+
+      @keyframes statusPulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.5;
+        }
+      }
+
+      .dashboard-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 15px;
+        height: calc(100% - 80px);
+      }
+
+      .dashboard-card {
+        background: white;
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .dashboard-card h4 {
+        color: #000e7a;
+        font-size: 14px;
+        margin-bottom: 15px;
+        font-weight: bold;
+      }
+
+      .motion-chart {
+        display: flex;
+        align-items: end;
+        gap: 8px;
+        height: 60px;
+        margin-bottom: 10px;
+      }
+
+      .chart-bar {
+        flex: 1;
+        background: linear-gradient(to top, #f93800, #ff6b35);
+        border-radius: 2px;
+        animation: chartGrow 2s ease-in-out infinite;
+      }
+
+      @keyframes chartGrow {
+        0%,
+        100% {
+          transform: scaleY(1);
+        }
+        50% {
+          transform: scaleY(1.2);
+        }
+      }
+
+      .vehicle-list {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .vehicle-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px;
+        background: #f8f9fa;
+        border-radius: 8px;
+        font-size: 12px;
+      }
+
+      .vehicle-item.active {
+        background: rgba(249, 56, 0, 0.1);
+        border: 1px solid rgba(249, 56, 0, 0.3);
+      }
+
+      .status {
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 10px;
+        font-weight: bold;
+      }
+
+      .status.driving {
+        background: rgba(76, 175, 80, 0.2);
+        color: #4caf50;
+      }
+
+      .status.parked {
+        background: rgba(158, 158, 158, 0.2);
+        color: #9e9e9e;
+      }
+
+      /* Laptop Interface */
+      .laptop-content {
+        padding: 15px;
+        color: white;
+      }
+
+      .admin-interface {
+        height: 100%;
+      }
+
+      .interface-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+      }
+
+      .interface-header h3 {
+        font-size: 16px;
+        font-weight: bold;
+      }
+
+      .real-time-indicator {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 11px;
+      }
+
+      .pulse-dot {
+        width: 6px;
+        height: 6px;
+        background: #4caf50;
+        border-radius: 50%;
+        animation: pulseDot 1.5s ease-in-out infinite;
+      }
+
+      @keyframes pulseDot {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(1.2);
+        }
+      }
+
+      .analytics-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        height: calc(100% - 50px);
+      }
+
+      .analytics-card {
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 8px;
+        padding: 12px;
+        backdrop-filter: blur(10px);
+      }
+
+      .analytics-card h4 {
+        font-size: 12px;
+        margin-bottom: 10px;
+        font-weight: bold;
+      }
+
+      .ai-visualization {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .neural-network {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        height: 40px;
+      }
+
+      .node {
+        width: 20px;
+        height: 20px;
+        border-radius: 50%;
+        background: #4caf50;
+        animation: nodeActivity 2s ease-in-out infinite;
+      }
+
+      .node.input {
+        animation-delay: 0s;
+      }
+      .node.hidden {
+        animation-delay: 0.3s;
+      }
+      .node.output {
+        animation-delay: 0.6s;
+      }
+
+      @keyframes nodeActivity {
+        0%,
+        100% {
+          opacity: 0.5;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.1);
+        }
+      }
+
+      .ai-result {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        font-size: 10px;
+      }
+
+      .global-map {
+        position: relative;
+        height: 60px;
+        background: rgba(255, 255, 255, 0.1);
+        border-radius: 5px;
+        margin-bottom: 8px;
+      }
+
+      .map-point {
+        position: absolute;
+        width: 6px;
+        height: 6px;
+        background: #ff5722;
+        border-radius: 50%;
+        animation: mapPulse 3s ease-in-out infinite;
+      }
+
+      .map-point.active {
+        background: #4caf50;
+        animation: mapPulseActive 2s ease-in-out infinite;
+      }
+
+      @keyframes mapPulse {
+        0%,
+        100% {
+          opacity: 0.6;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 1;
+          transform: scale(1.3);
+        }
+      }
+
+      @keyframes mapPulseActive {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.8;
+          transform: scale(1.5);
+        }
+      }
+
+      /* GPS Security Animations */
+      @keyframes securityPulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(76, 175, 80, 0.7);
+        }
+        50% {
+          transform: scale(1.2);
+          box-shadow: 0 0 0 10px rgba(76, 175, 80, 0);
+        }
+      }
+
+      @keyframes policePulse {
+        0%,
+        100% {
+          transform: scale(1);
+          box-shadow: 0 0 0 0 rgba(33, 150, 243, 0.7);
+        }
+        50% {
+          transform: scale(1.3);
+          box-shadow: 0 0 0 8px rgba(33, 150, 243, 0);
+        }
+      }
+
+      @keyframes securityZone {
+        0% {
+          transform: translate(-50%, -50%) rotate(0deg) scale(1);
+          opacity: 0.6;
+        }
+        50% {
+          transform: translate(-50%, -50%) rotate(180deg) scale(1.1);
+          opacity: 0.8;
+        }
+        100% {
+          transform: translate(-50%, -50%) rotate(360deg) scale(1);
+          opacity: 0.6;
+        }
+      }
+
+      @keyframes emergencyPulse {
+        0%,
+        100% {
+          transform: translateX(-50%) scale(1);
+          box-shadow: 0 0 0 0 rgba(244, 67, 54, 0.7);
+        }
+        50% {
+          transform: translateX(-50%) scale(1.05);
+          box-shadow: 0 0 0 10px rgba(244, 67, 54, 0);
+        }
+      }
+
+      @keyframes securityNotification {
+        0%,
+        80%,
+        100% {
+          transform: translateY(100px);
+          opacity: 0;
+        }
+        10%,
+        70% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .map-container {
+        width: 100%;
+        height: 60%;
+        background: linear-gradient(45deg, #4caf50, #8bc34a);
+        position: relative;
+        overflow: hidden;
+      }
+
+      .road {
+        position: absolute;
+        width: 100%;
+        height: 8px;
+        background: #333;
+        top: 50%;
+        transform: translateY(-50%);
+      }
+
+      .road::before {
+        content: "";
+        position: absolute;
+        width: 100%;
+        height: 2px;
+        background: white;
+        top: 50%;
+        transform: translateY(-50%);
+        background-image: repeating-linear-gradient(
+          90deg,
+          white 0,
+          white 20px,
+          transparent 20px,
+          transparent 40px
+        );
+      }
+
+      .vehicle {
+        position: absolute;
+        top: 45%;
+        left: 10%;
+        font-size: 24px;
+        animation: driveVehicle 8s linear infinite;
+      }
+
+      @keyframes driveVehicle {
+        0% {
+          left: 10%;
+        }
+        100% {
+          left: 80%;
+        }
+      }
+
+      .km-counter {
+        position: absolute;
+        top: 10px;
+        left: 10px;
+        background: rgba(0, 0, 0, 0.8);
+        color: white;
+        padding: 5px 10px;
+        border-radius: 15px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .alert-popup {
+        position: absolute;
+        bottom: 20px;
+        left: 50%;
+        transform: translateX(-50%);
+        background: #f93800;
+        color: white;
+        padding: 10px 15px;
+        border-radius: 20px;
+        font-size: 11px;
+        animation: alertPulse 2s ease-in-out infinite;
+        max-width: 90%;
+        text-align: center;
+      }
+
+      @keyframes alertPulse {
+        0%,
+        100% {
+          transform: translateX(-50%) scale(1);
+        }
+        50% {
+          transform: translateX(-50%) scale(1.05);
+        }
+      }
+
+      .maintenance-panel {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 40%;
+        background: white;
+        padding: 15px;
+        border-top: 1px solid #eee;
+      }
+
+      .service-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f0f0;
+        font-size: 12px;
+      }
+
+      .status-ok {
+        color: #4caf50;
+      }
+      .status-warning {
+        color: #ff9800;
+      }
+      .status-alert {
+        color: #f93800;
+      }
+
+      /* Game Demo */
+      .game-demo {
+        width: 200px;
+        height: 200px;
+        background: linear-gradient(45deg, #667eea 0%, #764ba2 100%);
+        border-radius: 15px;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .game-piece {
+        position: absolute;
+        width: 30px;
+        height: 30px;
+        background: #ffd700;
+        border-radius: 5px;
+        animation: gamePiece 3s ease-in-out infinite;
+      }
+
+      .game-piece:nth-child(1) {
+        top: 20px;
+        left: 20px;
+        animation-delay: 0s;
+      }
+      .game-piece:nth-child(2) {
+        top: 20px;
+        right: 20px;
+        animation-delay: 0.5s;
+      }
+      .game-piece:nth-child(3) {
+        bottom: 20px;
+        left: 20px;
+        animation-delay: 1s;
+      }
+      .game-piece:nth-child(4) {
+        bottom: 20px;
+        right: 20px;
+        animation-delay: 1.5s;
+      }
+
+      @keyframes gamePiece {
+        0%,
+        100% {
+          transform: scale(1) rotate(0deg);
+        }
+        50% {
+          transform: scale(1.2) rotate(180deg);
+        }
+      }
+
+      /* Bot Animation */
+      .bot-animation {
+        animation: bounce 2s infinite;
+      }
+
+      @keyframes bounce {
+        0%,
+        20%,
+        50%,
+        80%,
+        100% {
+          transform: translateY(0);
+        }
+        40% {
+          transform: translateY(-10px);
+        }
+        60% {
+          transform: translateY(-5px);
+        }
+      }
+
+      .fade-in {
+        animation: fadeIn 0.5s ease-in;
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(20px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      .modal-backdrop {
+        backdrop-filter: blur(5px);
+      }
+
+      /* Particles */
+      .particles {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+      }
+
+      .particle {
+        position: absolute;
+        width: 4px;
+        height: 4px;
+        background: rgba(255, 255, 255, 0.8);
+        border-radius: 50%;
+        animation: particleFloat 6s linear infinite;
+      }
+
+      @keyframes particleFloat {
+        0% {
+          transform: translateY(100vh) rotate(0deg);
+          opacity: 0;
+        }
+        10% {
+          opacity: 1;
+        }
+        90% {
+          opacity: 1;
+        }
+        100% {
+          transform: translateY(-100px) rotate(360deg);
+          opacity: 0;
+        }
+      }
+
+      /* Coffee Break Styles */
+      .service-status-panel {
+        background: rgba(255, 255, 255, 0.95);
+        margin: 10px;
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .service-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 15px;
+      }
+
+      .service-icon {
+        font-size: 2rem;
+        animation: serviceRotate 3s ease-in-out infinite;
+      }
+
+      @keyframes serviceRotate {
+        0%,
+        100% {
+          transform: rotate(0deg);
+        }
+        50% {
+          transform: rotate(15deg);
+        }
+      }
+
+      .service-info {
+        flex: 1;
+      }
+
+      .service-title {
+        font-weight: bold;
+        color: #000e7a;
+        font-size: 16px;
+        margin: 0;
+      }
+
+      .service-subtitle {
+        color: #666;
+        font-size: 12px;
+        margin: 0;
+      }
+
+      .service-time {
+        text-align: right;
+      }
+
+      .time-remaining {
+        font-weight: bold;
+        color: #f93800;
+        font-size: 14px;
+      }
+
+      .service-progress {
+        margin-bottom: 15px;
+      }
+
+      .progress-bar {
+        width: 100%;
+        height: 8px;
+        background: #e0e0e0;
+        border-radius: 4px;
+        overflow: hidden;
+        margin-bottom: 10px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #4caf50, #8bc34a);
+        width: 60%;
+        animation: progressGrow 3s ease-in-out infinite;
+      }
+
+      @keyframes progressGrow {
+        0%,
+        100% {
+          width: 60%;
+        }
+        50% {
+          width: 65%;
+        }
+      }
+
+      .service-steps {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 5px;
+        flex: 1;
+      }
+
+      .step-icon {
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      .step.completed .step-icon {
+        background: #4caf50;
+        color: white;
+      }
+
+      .step.active .step-icon {
+        background: #f93800;
+        color: white;
+        animation: stepPulse 2s ease-in-out infinite;
+      }
+
+      .step.pending .step-icon {
+        background: #e0e0e0;
+        color: #999;
+      }
+
+      @keyframes stepPulse {
+        0%,
+        100% {
+          transform: scale(1);
+        }
+        50% {
+          transform: scale(1.1);
+        }
+      }
+
+      .step-text {
+        font-size: 10px;
+        text-align: center;
+        color: #666;
+      }
+
+      .coffee-recommendations {
+        background: rgba(255, 255, 255, 0.95);
+        margin: 10px;
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .recommendation-header {
+        text-align: center;
+        margin-bottom: 15px;
+      }
+
+      .recommendation-header h4 {
+        font-size: 16px;
+        font-weight: bold;
+        color: #000e7a;
+        margin: 0 0 5px 0;
+      }
+
+      .recommendation-header p {
+        font-size: 12px;
+        color: #666;
+        margin: 0;
+      }
+
+      .recommendation-cards {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .rec-card {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px;
+        background: #f8f9fa;
+        border-radius: 10px;
+        transition: all 0.3s;
+        cursor: pointer;
+      }
+
+      .rec-card.active {
+        background: rgba(249, 56, 0, 0.1);
+        border: 2px solid rgba(249, 56, 0, 0.3);
+        transform: scale(1.02);
+      }
+
+      .rec-card:hover {
+        transform: scale(1.02);
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+      }
+
+      .rec-icon {
+        font-size: 1.5rem;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: white;
+        border-radius: 50%;
+        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.1);
+      }
+
+      .rec-content {
+        flex: 1;
+      }
+
+      .rec-content h5 {
+        font-size: 14px;
+        font-weight: bold;
+        color: #000e7a;
+        margin: 0 0 2px 0;
+      }
+
+      .rec-content p {
+        font-size: 12px;
+        color: #666;
+        margin: 0 0 2px 0;
+      }
+
+      .rec-price {
+        font-size: 12px;
+        font-weight: bold;
+        color: #f93800;
+      }
+
+      .rec-action button {
+        padding: 6px 12px;
+        border: none;
+        border-radius: 15px;
+        font-size: 11px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+      }
+
+      .order-btn {
+        background: #f93800;
+        color: white;
+      }
+
+      .order-btn:hover {
+        background: #e63300;
+        transform: scale(1.05);
+      }
+
+      .play-btn,
+      .read-btn {
+        background: #4caf50;
+        color: white;
+      }
+
+      .play-btn:hover,
+      .read-btn:hover {
+        background: #45a049;
+        transform: scale(1.05);
+      }
+
+      .service-details {
+        background: rgba(255, 255, 255, 0.95);
+        margin: 10px;
+        border-radius: 15px;
+        padding: 15px;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+      }
+
+      .service-details h4 {
+        font-size: 16px;
+        font-weight: bold;
+        color: #000e7a;
+        margin: 0 0 15px 0;
+      }
+
+      .details-list {
+        margin-bottom: 15px;
+      }
+
+      .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 0;
+        border-bottom: 1px solid #f0f0f0;
+      }
+
+      .detail-item:last-child {
+        border-bottom: none;
+      }
+
+      .detail-icon {
+        font-size: 1.2rem;
+        width: 30px;
+        text-align: center;
+      }
+
+      .detail-text {
+        flex: 1;
+        font-size: 12px;
+        color: #333;
+      }
+
+      .detail-price {
+        font-size: 12px;
+        font-weight: bold;
+        color: #000e7a;
+      }
+
+      .service-total {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        padding-top: 10px;
+        border-top: 2px solid #e0e0e0;
+        font-size: 12px;
+      }
+
+      .service-total span:first-child {
+        color: #666;
+      }
+
+      .discount {
+        color: #4caf50;
+        font-weight: bold;
+      }
+
+      .final-total {
+        color: #f93800;
+        font-weight: bold;
+        font-size: 14px;
+      }
+
+      .live-notification {
+        position: absolute;
+        bottom: 20px;
+        left: 10px;
+        right: 10px;
+        background: rgba(0, 14, 122, 0.95);
+        color: white;
+        border-radius: 15px;
+        padding: 12px;
+        animation: notificationSlideUp 5s ease-in-out infinite;
+        transform: translateY(100px);
+      }
+
+      @keyframes notificationSlideUp {
+        0%,
+        80%,
+        100% {
+          transform: translateY(100px);
+          opacity: 0;
+        }
+        10%,
+        70% {
+          transform: translateY(0);
+          opacity: 1;
+        }
+      }
+
+      .notification-content {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+      }
+
+      .notification-icon {
+        font-size: 1.2rem;
+        margin-top: 2px;
+      }
+
+      .notification-text {
+        flex: 1;
+      }
+
+      .notification-text strong {
+        font-size: 12px;
+        display: block;
+        margin-bottom: 2px;
+      }
+
+      .notification-text p {
+        font-size: 11px;
+        margin: 0;
+        opacity: 0.9;
+      }
+
+      /* Service Timeline Styles */
+      .service-timeline {
+        position: relative;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      .service-timeline::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(to bottom, #4caf50, #f93800, #e0e0e0);
+        transform: translateX(-50%);
+      }
+
+      .timeline-item {
+        position: relative;
+        margin-bottom: 30px;
+        display: flex;
+        align-items: center;
+      }
+
+      .timeline-item:nth-child(odd) {
+        flex-direction: row;
+      }
+
+      .timeline-item:nth-child(even) {
+        flex-direction: row-reverse;
+      }
+
+      .timeline-marker {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: bold;
+        font-size: 16px;
+        z-index: 2;
+      }
+
+      .timeline-item.completed .timeline-marker {
+        background: #4caf50;
+        color: white;
+        box-shadow: 0 0 0 4px white, 0 0 0 8px #4caf50;
+      }
+
+      .timeline-item.active .timeline-marker {
+        background: #f93800;
+        color: white;
+        box-shadow: 0 0 0 4px white, 0 0 0 8px #f93800;
+        animation: timelineMarkerPulse 2s ease-in-out infinite;
+      }
+
+      .timeline-item.pending .timeline-marker {
+        background: #e0e0e0;
+        color: #999;
+        box-shadow: 0 0 0 4px white, 0 0 0 8px #e0e0e0;
+      }
+
+      @keyframes timelineMarkerPulse {
+        0%,
+        100% {
+          transform: translateX(-50%) scale(1);
+        }
+        50% {
+          transform: translateX(-50%) scale(1.1);
+        }
+      }
+
+      .timeline-content {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+        width: calc(50% - 30px);
+        position: relative;
+      }
+
+      .timeline-item:nth-child(odd) .timeline-content {
+        margin-right: auto;
+      }
+
+      .timeline-item:nth-child(even) .timeline-content {
+        margin-left: auto;
+      }
+
+      .timeline-content::before {
+        content: "";
+        position: absolute;
+        top: 20px;
+        width: 0;
+        height: 0;
+        border: 10px solid transparent;
+      }
+
+      .timeline-item:nth-child(odd) .timeline-content::before {
+        right: -20px;
+        border-left-color: white;
+      }
+
+      .timeline-item:nth-child(even) .timeline-content::before {
+        left: -20px;
+        border-right-color: white;
+      }
+
+      .timeline-content h4 {
+        color: #000e7a;
+        font-size: 16px;
+        font-weight: bold;
+        margin: 0 0 8px 0;
+      }
+
+      .timeline-content p {
+        color: #666;
+        font-size: 14px;
+        margin: 0 0 8px 0;
+      }
+
+      .timeline-duration {
+        display: inline-block;
+        background: rgba(249, 56, 0, 0.1);
+        color: #f93800;
+        padding: 4px 8px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: bold;
+      }
+
+      /* Responsive Design */
+      @media (max-width: 768px) {
+        .phone-demo {
+          width: 250px;
+          height: 500px;
+        }
+        .speedometer {
+          width: 150px;
+          height: 150px;
+        }
+
+        .service-timeline::before {
+          left: 20px;
+        }
+
+        .timeline-item {
+          flex-direction: row !important;
+        }
+
+        .timeline-marker {
+          left: 20px !important;
+          transform: translateX(-50%);
+        }
+
+        .timeline-content {
+          width: calc(100% - 60px);
+          margin-left: 60px !important;
+          margin-right: 0 !important;
+        }
+
+        .timeline-content::before {
+          left: -20px !important;
+          right: auto !important;
+          border-right-color: white !important;
+          border-left-color: transparent !important;
+        }
+      }
+    </style>
+  </head>
+  <body class="bg-gray-50">
+    <!-- Loading Screen -->
+    <div id="loadingScreen" class="loading-screen">
+      <div class="particles" id="particles"></div>
+      <div class="speedometer">
+        <div class="speed-number" id="speedNumber">0</div>
+      </div>
+      <div class="feature-icons">
+        <div class="feature-icon">🚗</div>
+        <div class="feature-icon">🔔</div>
+        <div class="feature-icon">💰</div>
+        <div class="feature-icon">📍</div>
+        <div class="feature-icon">🎮</div>
+      </div>
+      <p class="text-white text-xl font-semibold mt-4">Cargando RODA...</p>
+    </div>
+
+    <!-- Header -->
+    <header class="gradient-bg text-white shadow-lg">
+      <div class="container mx-auto px-6 py-4">
+        <div class="flex justify-between items-center">
+          <div class="flex items-center space-x-3">
+            <div
+              class="w-10 h-10 bg-white rounded-full flex items-center justify-center"
+            >
+              <span class="text-roda-blue font-bold text-xl">R</span>
+            </div>
+            <h1 class="text-2xl font-bold">RODA</h1>
+          </div>
+          <nav class="hidden md:flex space-x-6">
+            <a href="#inicio" class="hover:text-orange-200 transition-colors"
+              >Inicio</a
+            >
+            <a
+              href="#mision-vision"
+              class="hover:text-orange-200 transition-colors"
+              >Misión</a
+            >
+            <a href="#demo" class="hover:text-orange-200 transition-colors"
+              >Demo</a
+            >
+            <a
+              href="#gps-antirobo"
+              class="hover:text-orange-200 transition-colors"
+              >GPS Anti-Robo</a
+            >
+            <a
+              href="#beneficios"
+              class="hover:text-orange-200 transition-colors"
+              >Beneficios</a
+            >
+            <a
+              href="#membresias"
+              class="hover:text-orange-200 transition-colors"
+              >Membresías</a
+            >
+            <a
+              href="#afiliacion"
+              class="hover:text-orange-200 transition-colors"
+              >Afiliación</a
+            >
+          </nav>
+          <div class="flex space-x-3">
+            <button
+              onclick="showLoginModal()"
+              class="bg-white text-roda-blue px-4 py-2 rounded-lg font-medium hover:bg-gray-100 transition-colors"
+            >
+              Iniciar Sesión
+            </button>
+            <button
+              onclick="showAdminPanel()"
+              class="bg-roda-orange text-white px-4 py-2 rounded-lg font-medium hover:bg-orange-600 transition-colors"
+            >
+              Admin
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Bot Sheila -->
+    <div id="bot-sheila" class="fixed bottom-6 right-6 z-50">
+      <div
+        class="bg-white rounded-full p-4 shadow-lg bot-animation cursor-pointer"
+        onclick="toggleBotChat()"
+      >
+        <div
+          class="w-12 h-12 bg-gradient-to-r from-roda-blue to-roda-orange rounded-full flex items-center justify-center"
+        >
+          <span class="text-white font-bold text-lg">S</span>
+        </div>
+      </div>
+      <div
+        id="bot-chat"
+        class="hidden absolute bottom-20 right-0 w-80 bg-white rounded-lg shadow-xl border"
+      >
+        <div class="gradient-bg text-white p-4 rounded-t-lg">
+          <h3 class="font-semibold">¡Hola! Soy Sheila 👋</h3>
+          <p class="text-sm opacity-90">Tu asistente virtual de RODA</p>
+        </div>
+        <div class="p-4 space-y-3">
+          <div class="bg-gray-100 p-3 rounded-lg">
+            <p class="text-sm">
+              ¡Bienvenido a RODA! Soy tu asistente personal para el
+              mantenimiento de vehículos. ¿En qué puedo ayudarte hoy?
+            </p>
+          </div>
+          <div class="space-y-2">
+            <button
+              onclick="showRegistrationInfo()"
+              class="w-full text-left p-2 hover:bg-gray-100 rounded text-sm"
+            >
+              📱 ¿Cómo me registro?
+            </button>
+            <button
+              onclick="showFeatures()"
+              class="w-full text-left p-2 hover:bg-gray-100 rounded text-sm"
+            >
+              ⚙️ ¿Qué funciones tiene RODA?
+            </button>
+            <button
+              onclick="showMemberships()"
+              class="w-full text-left p-2 hover:bg-gray-100 rounded text-sm"
+            >
+              💎 Planes de membresía
+            </button>
+            <button
+              onclick="showCommerce()"
+              class="w-full text-left p-2 hover:bg-gray-100 rounded text-sm"
+            >
+              🏪 Información para comercios
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Hero Section with Advanced Simulator -->
+    <section
+      id="inicio"
+      class="gradient-bg text-white py-20 relative overflow-hidden"
+    >
+      <!-- Animated Map Background -->
+      <div class="absolute inset-0 opacity-20">
+        <div class="map-simulator">
+          <div class="road-network">
+            <div class="road horizontal road-1"></div>
+            <div class="road horizontal road-2"></div>
+            <div class="road vertical road-3"></div>
+            <div class="road vertical road-4"></div>
+            <div class="road diagonal road-5"></div>
+          </div>
+          <div class="moving-vehicles">
+            <div class="vehicle-dot v1"></div>
+            <div class="vehicle-dot v2"></div>
+            <div class="vehicle-dot v3"></div>
+            <div class="vehicle-dot v4"></div>
+            <div class="vehicle-dot v5"></div>
+          </div>
+          <div class="service-points">
+            <div class="service-point sp1"></div>
+            <div class="service-point sp2"></div>
+            <div class="service-point sp3"></div>
+            <div class="service-point sp4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Floating Icons -->
+      <div class="floating-icons">
+        <div class="floating-icon icon-1">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.22.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"
+            />
+          </svg>
+        </div>
+        <div class="floating-icon icon-2">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"
+            />
+          </svg>
+        </div>
+        <div class="floating-icon icon-3">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"
+            />
+          </svg>
+        </div>
+        <div class="floating-icon icon-4">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"
+            />
+          </svg>
+        </div>
+        <div class="floating-icon icon-5">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.94-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"
+            />
+          </svg>
+        </div>
+        <div class="floating-icon icon-6">
+          <svg class="w-8 h-8" fill="currentColor" viewBox="0 0 24 24">
+            <path
+              d="M15.5 14h-.79l-.28-.27C15.41 12.59 16 11.11 16 9.5 16 5.91 13.09 3 9.5 3S3 5.91 3 9.5 5.91 16 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"
+            />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Main Content -->
+      <div class="container mx-auto px-6 text-center relative z-10">
+        <div class="mb-8">
+          <div
+            class="inline-flex items-center space-x-3 bg-white bg-opacity-20 rounded-full px-6 py-3 mb-6"
+          >
+            <div class="w-3 h-3 bg-green-400 rounded-full animate-pulse"></div>
+            <span class="text-sm font-medium"
+              >Sistema en línea • 1,247 usuarios activos</span
+            >
+          </div>
+          <h2 class="text-5xl font-bold mb-6 leading-tight">
+            Tu Asistente Personal de<br />Mantenimiento Vehicular
+          </h2>
+          <p class="text-xl mb-8 max-w-3xl mx-auto opacity-90">
+            RODA simplifica y optimiza el control del mantenimiento de tus
+            vehículos con recordatorios inteligentes, descuentos exclusivos,
+            entretenimiento y mucho más.
+          </p>
+        </div>
+
+        <!-- Interactive Stats -->
+        <div
+          class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-8 max-w-4xl mx-auto"
+        >
+          <div class="bg-white bg-opacity-20 rounded-lg p-4 backdrop-blur-sm">
+            <div class="text-2xl font-bold mb-1" id="vehicleCount">1,247</div>
+            <div class="text-sm opacity-80">Vehículos Registrados</div>
+          </div>
+          <div class="bg-white bg-opacity-20 rounded-lg p-4 backdrop-blur-sm">
+            <div class="text-2xl font-bold mb-1" id="serviceCount">89</div>
+            <div class="text-sm opacity-80">Comercios Afiliados</div>
+          </div>
+          <div class="bg-white bg-opacity-20 rounded-lg p-4 backdrop-blur-sm">
+            <div class="text-2xl font-bold mb-1" id="savingsCount">$2.4M</div>
+            <div class="text-sm opacity-80">Ahorros Generados</div>
+          </div>
+          <div class="bg-white bg-opacity-20 rounded-lg p-4 backdrop-blur-sm">
+            <div class="text-2xl font-bold mb-1" id="alertCount">15,432</div>
+            <div class="text-sm opacity-80">Alertas Enviadas</div>
+          </div>
+        </div>
+
+        <div class="flex justify-center space-x-4">
+          <button
+            onclick="scrollToSection('demo')"
+            class="bg-white text-roda-blue px-8 py-3 rounded-lg font-semibold hover:bg-gray-100 transition-all transform hover:scale-105 shadow-lg"
+          >
+            <span class="flex items-center space-x-2">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path d="M8 5v14l11-7z" />
+              </svg>
+              <span>Ver Demo</span>
+            </span>
+          </button>
+          <button
+            onclick="scrollToSection('funcionalidades')"
+            class="border-2 border-white text-white px-8 py-3 rounded-lg font-semibold hover:bg-white hover:text-roda-blue transition-all transform hover:scale-105"
+          >
+            <span class="flex items-center space-x-2">
+              <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+                <path
+                  d="M13 3c-4.97 0-9 4.03-9 9H1l3.89 3.89.07.14L9 12H6c0-3.87 3.13-7 7-7s7 3.13 7 7-3.13 7-7 7c-1.93 0-3.68-.79-4.94-2.06l-1.42 1.42C8.27 19.99 10.51 21 13 21c4.97 0 9-4.03 9-9s-4.03-9-9-9zm-1 5v5l4.28 2.54.72-1.21-3.5-2.08V8H12z"
+                />
+              </svg>
+              <span>Conocer Más</span>
+            </span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Demo Section -->
+    <section id="demo" class="py-20 bg-gray-100">
+      <div class="container mx-auto px-6">
+        <h2 class="text-4xl font-bold text-center mb-16 text-roda-blue">
+          Experiencia RODA en Acción
+        </h2>
+
+        <!-- Device Selector -->
+        <div class="flex justify-center mb-12">
+          <div class="bg-white rounded-full p-2 shadow-lg">
+            <button
+              onclick="switchDevice('phone')"
+              id="phoneBtn"
+              class="device-btn active px-6 py-3 rounded-full font-medium transition-all"
+            >
+              📱 Teléfono
+            </button>
+            <button
+              onclick="switchDevice('tablet')"
+              id="tabletBtn"
+              class="device-btn px-6 py-3 rounded-full font-medium transition-all"
+            >
+              📱 Tablet
+            </button>
+            <button
+              onclick="switchDevice('laptop')"
+              id="laptopBtn"
+              class="device-btn px-6 py-3 rounded-full font-medium transition-all"
+            >
+              💻 Laptop
+            </button>
+          </div>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <!-- 3D Device Demo -->
+          <div class="flex justify-center">
+            <div class="device-container">
+              <!-- Phone 3D -->
+              <div id="phone3d" class="device-3d phone-3d active">
+                <div class="phone-body">
+                  <div class="phone-screen-3d">
+                    <div class="status-bar">
+                      <span class="time">14:32</span>
+                      <div class="status-icons">
+                        <span class="signal">📶</span>
+                        <span class="battery">🔋 85%</span>
+                      </div>
+                    </div>
+
+                    <!-- Motion Detection Panel -->
+                    <div class="motion-detector">
+                      <div class="motion-status" id="motionStatus">
+                        <div class="motion-icon" id="motionIcon">🚶‍♂️</div>
+                        <div class="motion-text">
+                          <span class="motion-mode" id="motionMode"
+                            >Caminando</span
+                          >
+                          <span class="motion-speed" id="motionSpeed"
+                            >3.2 km/h</span
+                          >
+                        </div>
+                      </div>
+                      <div class="motion-sensors">
+                        <div class="sensor">
+                          <span class="sensor-label">GPS</span>
+                          <div class="sensor-indicator active"></div>
+                        </div>
+                        <div class="sensor">
+                          <span class="sensor-label">Acelerómetro</span>
+                          <div class="sensor-indicator active"></div>
+                        </div>
+                        <div class="sensor">
+                          <span class="sensor-label">Giroscopio</span>
+                          <div class="sensor-indicator active"></div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Live Map -->
+                    <div class="live-map">
+                      <div class="map-background"></div>
+                      <div class="user-location" id="userDot"></div>
+                      <div class="vehicle-location" id="vehicleDot"></div>
+                      <div class="route-line" id="routeLine"></div>
+                    </div>
+
+                    <!-- Vehicle Status -->
+                    <div class="vehicle-status">
+                      <div class="vehicle-info">
+                        <span class="vehicle-name">Honda Civic 2020</span>
+                        <span class="vehicle-km" id="vehicleKm">45,230 km</span>
+                      </div>
+                      <div class="vehicle-state" id="vehicleState">
+                        <span class="state-icon">🅿️</span>
+                        <span class="state-text">Estacionado</span>
+                      </div>
+                    </div>
+
+                    <!-- Smart Notification -->
+                    <div class="smart-notification" id="smartNotification">
+                      <div class="notification-header">
+                        <span class="notification-icon">🔔</span>
+                        <span class="notification-title">RODA Detectó</span>
+                      </div>
+                      <div
+                        class="notification-content"
+                        id="notificationContent"
+                      >
+                        Vehículo en movimiento detectado<br />
+                        <small>Contando kilometraje automáticamente</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="phone-button"></div>
+                </div>
+              </div>
+
+              <!-- Tablet 3D -->
+              <div id="tablet3d" class="device-3d tablet-3d">
+                <div class="tablet-body">
+                  <div class="tablet-screen-3d">
+                    <div class="tablet-content">
+                      <div class="dashboard-header">
+                        <h3>Panel de Control RODA</h3>
+                        <div class="connection-status">
+                          <span class="status-dot"></span>
+                          <span>Conectado</span>
+                        </div>
+                      </div>
+
+                      <div class="dashboard-grid">
+                        <div class="dashboard-card">
+                          <h4>Detección de Movimiento</h4>
+                          <div class="motion-chart">
+                            <div class="chart-bar" style="height: 60%"></div>
+                            <div class="chart-bar" style="height: 80%"></div>
+                            <div class="chart-bar" style="height: 40%"></div>
+                            <div class="chart-bar" style="height: 90%"></div>
+                            <div class="chart-bar" style="height: 70%"></div>
+                          </div>
+                          <p>Precisión: 98.5%</p>
+                        </div>
+
+                        <div class="dashboard-card">
+                          <h4>Vehículos Monitoreados</h4>
+                          <div class="vehicle-list">
+                            <div class="vehicle-item active">
+                              <span>🚗 Honda Civic</span>
+                              <span class="status driving">Conduciendo</span>
+                            </div>
+                            <div class="vehicle-item">
+                              <span>🏍️ Yamaha FZ25</span>
+                              <span class="status parked">Estacionada</span>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Laptop 3D -->
+              <div id="laptop3d" class="device-3d laptop-3d">
+                <div class="laptop-body">
+                  <div class="laptop-screen-3d">
+                    <div class="laptop-content">
+                      <div class="admin-interface">
+                        <div class="interface-header">
+                          <h3>RODA Analytics Dashboard</h3>
+                          <div class="real-time-indicator">
+                            <span class="pulse-dot"></span>
+                            <span>Tiempo Real</span>
+                          </div>
+                        </div>
+
+                        <div class="analytics-grid">
+                          <div class="analytics-card">
+                            <h4>Detección IA en Vivo</h4>
+                            <div class="ai-visualization">
+                              <div class="neural-network">
+                                <div class="node input"></div>
+                                <div class="node hidden"></div>
+                                <div class="node hidden"></div>
+                                <div class="node output"></div>
+                              </div>
+                              <div class="ai-result">
+                                <span>Modo: Conduciendo</span>
+                                <span>Confianza: 97.3%</span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div class="analytics-card">
+                            <h4>Mapa Global de Usuarios</h4>
+                            <div class="global-map">
+                              <div
+                                class="map-point"
+                                style="top: 30%; left: 20%"
+                              ></div>
+                              <div
+                                class="map-point"
+                                style="top: 50%; left: 60%"
+                              ></div>
+                              <div
+                                class="map-point"
+                                style="top: 70%; left: 40%"
+                              ></div>
+                              <div
+                                class="map-point active"
+                                style="top: 40%; left: 80%"
+                              ></div>
+                            </div>
+                            <p>1,247 usuarios activos</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="laptop-keyboard">
+                    <div class="keyboard-row">
+                      <div class="key"></div>
+                      <div class="key"></div>
+                      <div class="key"></div>
+                      <div class="key"></div>
+                      <div class="key"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Features Explanation -->
+          <div class="space-y-8">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+              <h3 class="text-2xl font-semibold mb-4 text-roda-blue">
+                🧠 Detección Inteligente de Movimiento
+              </h3>
+              <div class="space-y-4">
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-green-600 text-sm">✓</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Sensores Múltiples
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      GPS, acelerómetro y giroscopio trabajan juntos para
+                      detectar si estás caminando, en vehículo o estático.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-blue-600 text-sm">🤖</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Inteligencia Artificial
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      Algoritmos avanzados analizan patrones de movimiento con
+                      98.5% de precisión.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-orange-600 text-sm">⚡</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Conteo Automático
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      Solo cuenta kilómetros cuando detecta que estás
+                      conduciendo, no caminando.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-gradient-to-r from-roda-blue to-roda-orange p-8 rounded-xl text-white"
+            >
+              <h3 class="text-2xl font-semibold mb-4">
+                🎯 Escenarios de Detección
+              </h3>
+              <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h4 class="font-semibold mb-2">🚶‍♂️ Modo Peatón</h4>
+                  <ul class="text-sm opacity-90 space-y-1">
+                    <li>• Velocidad: 1-8 km/h</li>
+                    <li>• Patrón: Irregular, paradas frecuentes</li>
+                    <li>• Acción: No cuenta kilometraje</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="font-semibold mb-2">🚗 Modo Vehículo</h4>
+                  <ul class="text-sm opacity-90 space-y-1">
+                    <li>• Velocidad: 15+ km/h</li>
+                    <li>• Patrón: Constante, rutas definidas</li>
+                    <li>• Acción: Cuenta kilometraje automático</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <button
+                onclick="startMotionDemo()"
+                class="bg-roda-orange text-white px-8 py-4 rounded-lg font-semibold hover:bg-orange-600 transition-all transform hover:scale-105 shadow-lg"
+              >
+                <span class="flex items-center space-x-2">
+                  <span>🎮</span>
+                  <span>Probar Detección en Vivo</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- GPS Anti-Robo Section -->
+    <section
+      id="gps-antirobo"
+      class="py-20 bg-gradient-to-br from-red-50 to-orange-50"
+    >
+      <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl font-bold mb-6 text-roda-blue">
+            🛡️ Chip GPS Anti-Robo
+          </h2>
+          <p class="text-xl text-gray-700 max-w-3xl mx-auto">
+            Protege tu vehículo con tecnología GPS de última generación. Rastreo
+            en tiempo real y reporte automático a las autoridades en caso de
+            robo o hurto.
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <!-- GPS Demo Phone -->
+          <div class="flex justify-center">
+            <div class="device-container">
+              <div class="device-3d phone-3d active">
+                <div class="phone-body">
+                  <div class="phone-screen-3d">
+                    <div class="status-bar">
+                      <span class="time">16:23</span>
+                      <div class="status-icons">
+                        <span class="signal">📶</span>
+                        <span class="battery">🔋 82%</span>
+                      </div>
+                    </div>
+
+                    <!-- GPS Security Panel -->
+                    <div class="service-status-panel">
+                      <div class="service-header">
+                        <div class="service-icon">🛡️</div>
+                        <div class="service-info">
+                          <h3 class="service-title">RODA Security</h3>
+                          <p class="service-subtitle">Sistema GPS activo</p>
+                        </div>
+                        <div class="service-time">
+                          <span class="time-remaining" style="color: #4caf50"
+                            >PROTEGIDO</span
+                          >
+                        </div>
+                      </div>
+
+                      <div class="service-progress">
+                        <div class="progress-bar">
+                          <div
+                            class="progress-fill"
+                            style="
+                              width: 100%;
+                              background: linear-gradient(
+                                90deg,
+                                #4caf50,
+                                #8bc34a
+                              );
+                            "
+                          ></div>
+                        </div>
+                        <div class="service-steps">
+                          <div class="step completed">
+                            <span class="step-icon">📡</span>
+                            <span class="step-text">GPS Activo</span>
+                          </div>
+                          <div class="step completed">
+                            <span class="step-icon">🚔</span>
+                            <span class="step-text">Policía Conectada</span>
+                          </div>
+                          <div class="step completed">
+                            <span class="step-icon">🔔</span>
+                            <span class="step-text">Alertas ON</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Security Map -->
+                    <div
+                      class="live-map"
+                      style="
+                        background: linear-gradient(135deg, #2196f3, #1976d2);
+                      "
+                    >
+                      <div class="map-background"></div>
+                      <div
+                        class="user-location"
+                        style="
+                          background: #4caf50;
+                          animation: securityPulse 2s ease-in-out infinite;
+                        "
+                      ></div>
+                      <div
+                        class="vehicle-location"
+                        style="background: #ff5722"
+                      ></div>
+                      <div class="route-line"></div>
+
+                      <!-- Police Stations -->
+                      <div
+                        style="
+                          position: absolute;
+                          top: 20%;
+                          left: 30%;
+                          width: 8px;
+                          height: 8px;
+                          background: #2196f3;
+                          border-radius: 50%;
+                          animation: policePulse 3s ease-in-out infinite;
+                        "
+                      ></div>
+                      <div
+                        style="
+                          position: absolute;
+                          top: 70%;
+                          left: 60%;
+                          width: 8px;
+                          height: 8px;
+                          background: #2196f3;
+                          border-radius: 50%;
+                          animation: policePulse 3s ease-in-out infinite 1s;
+                        "
+                      ></div>
+                      <div
+                        style="
+                          position: absolute;
+                          top: 40%;
+                          left: 80%;
+                          width: 8px;
+                          height: 8px;
+                          background: #2196f3;
+                          border-radius: 50%;
+                          animation: policePulse 3s ease-in-out infinite 2s;
+                        "
+                      ></div>
+
+                      <!-- Security Zone -->
+                      <div
+                        style="
+                          position: absolute;
+                          top: 50%;
+                          left: 50%;
+                          width: 60px;
+                          height: 60px;
+                          border: 2px dashed rgba(76, 175, 80, 0.6);
+                          border-radius: 50%;
+                          transform: translate(-50%, -50%);
+                          animation: securityZone 4s linear infinite;
+                        "
+                      ></div>
+                    </div>
+
+                    <!-- Security Status -->
+                    <div class="vehicle-status">
+                      <div class="vehicle-info">
+                        <span class="vehicle-name">Honda Civic 2020</span>
+                        <span class="vehicle-km"
+                          >Ubicación: Calle 72 #45-67</span
+                        >
+                      </div>
+                      <div
+                        class="vehicle-state"
+                        style="background: rgba(76, 175, 80, 0.1)"
+                      >
+                        <span class="state-icon">🛡️</span>
+                        <span class="state-text" style="color: #4caf50"
+                          >Seguro</span
+                        >
+                      </div>
+                    </div>
+
+                    <!-- Emergency Button -->
+                    <div
+                      style="
+                        position: absolute;
+                        bottom: 80px;
+                        left: 50%;
+                        transform: translateX(-50%);
+                        width: 120px;
+                        height: 40px;
+                        background: #f44336;
+                        border-radius: 20px;
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                        color: white;
+                        font-weight: bold;
+                        font-size: 14px;
+                        cursor: pointer;
+                        animation: emergencyPulse 2s ease-in-out infinite;
+                      "
+                      onclick="triggerEmergencyAlert()"
+                    >
+                      🚨 EMERGENCIA
+                    </div>
+
+                    <!-- Security Notification -->
+                    <div
+                      class="smart-notification"
+                      style="
+                        background: rgba(76, 175, 80, 0.95);
+                        animation: securityNotification 6s ease-in-out infinite;
+                      "
+                    >
+                      <div class="notification-header">
+                        <span class="notification-icon">🛡️</span>
+                        <span class="notification-title">RODA Security</span>
+                      </div>
+                      <div class="notification-content">
+                        Sistema GPS funcionando correctamente<br />
+                        <small>3 estaciones policiales conectadas</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="phone-button"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GPS Features -->
+          <div class="space-y-8">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+              <h3 class="text-2xl font-semibold mb-4 text-roda-blue">
+                🎯 Tecnología de Protección
+              </h3>
+              <div class="space-y-4">
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-red-600 text-sm">📡</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Chip GPS de Alta Precisión
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      Rastreo satelital con precisión de 1 metro. Batería de
+                      respaldo de 72 horas.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-blue-600 text-sm">🚔</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Conexión Policial Directa
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      Reporte automático a la estación más cercana con ubicación
+                      exacta y datos del vehículo.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-orange-600 text-sm">⚡</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Activación Instantánea
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      Botón de pánico en la app. Activación automática por
+                      movimiento no autorizado.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-gradient-to-r from-red-500 to-orange-500 p-8 rounded-xl text-white"
+            >
+              <h3 class="text-2xl font-semibold mb-4">
+                🚨 Protocolo de Emergencia
+              </h3>
+              <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h4 class="font-semibold mb-2">🔴 Detección Automática</h4>
+                  <ul class="text-sm opacity-90 space-y-1">
+                    <li>• Movimiento sin autorización</li>
+                    <li>• Rotura de cristales (sensor)</li>
+                    <li>• Desconexión forzada</li>
+                    <li>• Salida de zona segura</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="font-semibold mb-2">📞 Respuesta Inmediata</h4>
+                  <ul class="text-sm opacity-90 space-y-1">
+                    <li>• Alerta a propietario (SMS + App)</li>
+                    <li>• Reporte a policía (30 segundos)</li>
+                    <li>• Rastreo en tiempo real</li>
+                    <li>• Coordinación de recuperación</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-roda-blue p-8 rounded-xl text-white">
+              <h3 class="text-2xl font-semibold mb-4">
+                📊 Estadísticas de Seguridad
+              </h3>
+              <div class="grid md:grid-cols-3 gap-4 text-center">
+                <div>
+                  <div class="text-3xl font-bold mb-2">98%</div>
+                  <p class="text-sm opacity-90">Tasa de recuperación</p>
+                </div>
+                <div>
+                  <div class="text-3xl font-bold mb-2">45seg</div>
+                  <p class="text-sm opacity-90">Tiempo promedio de alerta</p>
+                </div>
+                <div>
+                  <div class="text-3xl font-bold mb-2">24/7</div>
+                  <p class="text-sm opacity-90">Monitoreo continuo</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <button
+                onclick="startGPSDemo()"
+                class="bg-red-500 text-white px-8 py-4 rounded-lg font-semibold hover:bg-red-600 transition-all transform hover:scale-105 shadow-lg"
+              >
+                <span class="flex items-center space-x-2">
+                  <span>🛡️</span>
+                  <span>Probar Sistema GPS</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- GPS Installation Process -->
+        <div class="mt-16 bg-white rounded-xl p-8 shadow-lg">
+          <h3 class="text-2xl font-semibold mb-8 text-center text-roda-blue">
+            🔧 Proceso de Instalación
+          </h3>
+          <div class="service-timeline">
+            <div class="timeline-item completed">
+              <div class="timeline-marker">1</div>
+              <div class="timeline-content">
+                <h4>Solicitud del Servicio</h4>
+                <p>Agenda tu cita desde la app RODA</p>
+                <span class="timeline-duration">5 min</span>
+              </div>
+            </div>
+            <div class="timeline-item completed">
+              <div class="timeline-marker">2</div>
+              <div class="timeline-content">
+                <h4>Instalación Profesional</h4>
+                <p>
+                  Técnico certificado instala el chip GPS en ubicación segura
+                </p>
+                <span class="timeline-duration">45 min</span>
+              </div>
+            </div>
+            <div class="timeline-item active">
+              <div class="timeline-marker">3</div>
+              <div class="timeline-content">
+                <h4>Configuración y Pruebas</h4>
+                <p>Sincronización con tu app y pruebas de funcionamiento</p>
+                <span class="timeline-duration">15 min</span>
+              </div>
+            </div>
+            <div class="timeline-item pending">
+              <div class="timeline-marker">4</div>
+              <div class="timeline-content">
+                <h4>Activación Completa</h4>
+                <p>Sistema activo 24/7 con monitoreo policial</p>
+                <span class="timeline-duration">Inmediato</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Coffee Break Section -->
+    <section
+      id="coffee-break"
+      class="py-20 bg-gradient-to-br from-amber-50 to-orange-50"
+    >
+      <div class="container mx-auto px-6">
+        <div class="text-center mb-16">
+          <h2 class="text-4xl font-bold mb-6 text-roda-blue">
+            ☕ Coffee Break Experience
+          </h2>
+          <p class="text-xl text-gray-700 max-w-3xl mx-auto">
+            Mientras tu vehículo recibe el mejor cuidado, RODA te ofrece una
+            experiencia única de entretenimiento y comodidad. ¡Convierte la
+            espera en un momento placentero!
+          </p>
+        </div>
+
+        <div class="grid lg:grid-cols-2 gap-12 items-center">
+          <!-- Coffee Break Phone Demo -->
+          <div class="flex justify-center">
+            <div class="device-container">
+              <div class="device-3d phone-3d active">
+                <div class="phone-body">
+                  <div class="phone-screen-3d">
+                    <div class="status-bar">
+                      <span class="time">15:45</span>
+                      <div class="status-icons">
+                        <span class="signal">📶</span>
+                        <span class="battery">🔋 78%</span>
+                      </div>
+                    </div>
+
+                    <!-- Service Status Panel -->
+                    <div class="service-status-panel">
+                      <div class="service-header">
+                        <div class="service-icon">🔧</div>
+                        <div class="service-info">
+                          <h3 class="service-title">Taller El Experto</h3>
+                          <p class="service-subtitle">Servicio en progreso</p>
+                        </div>
+                        <div class="service-time">
+                          <span class="time-remaining" id="timeRemaining"
+                            >45 min</span
+                          >
+                        </div>
+                      </div>
+
+                      <div class="service-progress">
+                        <div class="progress-bar">
+                          <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <div class="service-steps">
+                          <div class="step completed">
+                            <span class="step-icon">✓</span>
+                            <span class="step-text">Diagnóstico</span>
+                          </div>
+                          <div class="step active">
+                            <span class="step-icon">🔄</span>
+                            <span class="step-text">Cambio de aceite</span>
+                          </div>
+                          <div class="step pending">
+                            <span class="step-icon">⏳</span>
+                            <span class="step-text">Revisión final</span>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Coffee Break Recommendations -->
+                    <div class="coffee-recommendations">
+                      <div class="recommendation-header">
+                        <h4>☕ Mientras esperas...</h4>
+                        <p>Recomendaciones personalizadas</p>
+                      </div>
+
+                      <div class="recommendation-cards">
+                        <div class="rec-card active" id="recCard1">
+                          <div class="rec-icon">☕</div>
+                          <div class="rec-content">
+                            <h5>Café Premium</h5>
+                            <p>Cappuccino + Croissant</p>
+                            <span class="rec-price">$8.500</span>
+                          </div>
+                          <div class="rec-action">
+                            <button class="order-btn">Pedir</button>
+                          </div>
+                        </div>
+
+                        <div class="rec-card" id="recCard2">
+                          <div class="rec-icon">🎮</div>
+                          <div class="rec-content">
+                            <h5>Zona Gaming</h5>
+                            <p>Puzzle Challenge</p>
+                            <span class="rec-price">Gratis</span>
+                          </div>
+                          <div class="rec-action">
+                            <button class="play-btn">Jugar</button>
+                          </div>
+                        </div>
+
+                        <div class="rec-card" id="recCard3">
+                          <div class="rec-icon">📚</div>
+                          <div class="rec-content">
+                            <h5>Lectura</h5>
+                            <p>Revista AutoMundo</p>
+                            <span class="rec-price">Gratis</span>
+                          </div>
+                          <div class="rec-action">
+                            <button class="read-btn">Leer</button>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- Service Details -->
+                    <div class="service-details">
+                      <h4>🔍 Detalles del Servicio</h4>
+                      <div class="details-list" id="serviceDetailsList">
+                        <div class="detail-item">
+                          <span class="detail-icon">🛢️</span>
+                          <span class="detail-text"
+                            >Aceite Mobil 1 5W-30 (4L)</span
+                          >
+                          <span class="detail-price">$45.000</span>
+                        </div>
+                        <div class="detail-item">
+                          <span class="detail-icon">🔧</span>
+                          <span class="detail-text">Filtro de aceite OEM</span>
+                          <span class="detail-price">$12.000</span>
+                        </div>
+                        <div class="detail-item">
+                          <span class="detail-icon">👨‍🔧</span>
+                          <span class="detail-text">Mano de obra</span>
+                          <span class="detail-price">$25.000</span>
+                        </div>
+                      </div>
+                      <div class="service-total">
+                        <span>Total: $82.000</span>
+                        <span class="discount"
+                          >Descuento RODA: -$16.400 (20%)</span
+                        >
+                        <span class="final-total">Final: $65.600</span>
+                      </div>
+                    </div>
+
+                    <!-- Live Notification -->
+                    <div class="live-notification" id="liveNotification">
+                      <div class="notification-content">
+                        <span class="notification-icon">🔔</span>
+                        <div class="notification-text">
+                          <strong>Actualización del servicio</strong>
+                          <p>
+                            Aceite drenado completamente. Iniciando instalación
+                            del filtro nuevo.
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="phone-button"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Coffee Break Features -->
+          <div class="space-y-8">
+            <div class="bg-white p-8 rounded-xl shadow-lg">
+              <h3 class="text-2xl font-semibold mb-4 text-roda-blue">
+                🎯 Experiencia Personalizada
+              </h3>
+              <div class="space-y-4">
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-amber-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-amber-600 text-sm">☕</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Recomendaciones Inteligentes
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      Según el tiempo estimado del servicio, te sugerimos la
+                      mejor opción: café, snacks o entretenimiento.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-blue-600 text-sm">🔄</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Seguimiento en Tiempo Real
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      Ve exactamente qué están haciendo con tu vehículo y qué
+                      materiales están usando.
+                    </p>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0"
+                  >
+                    <span class="text-green-600 text-sm">💰</span>
+                  </div>
+                  <div>
+                    <h4 class="font-semibold text-gray-800">
+                      Transparencia Total
+                    </h4>
+                    <p class="text-gray-600 text-sm">
+                      Conoce cada detalle del costo, con descuentos RODA
+                      aplicados automáticamente.
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              class="bg-gradient-to-r from-amber-500 to-orange-500 p-8 rounded-xl text-white"
+            >
+              <h3 class="text-2xl font-semibold mb-4">
+                🎮 Entretenimiento Incluido
+              </h3>
+              <div class="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h4 class="font-semibold mb-2">☕ Zona Café</h4>
+                  <ul class="text-sm opacity-90 space-y-1">
+                    <li>• Menú digital integrado</li>
+                    <li>• Pedidos desde la app</li>
+                    <li>• Descuentos por tiempo de espera</li>
+                    <li>• Recomendaciones personalizadas</li>
+                  </ul>
+                </div>
+                <div>
+                  <h4 class="font-semibold mb-2">🎯 Gaming Zone</h4>
+                  <ul class="text-sm opacity-90 space-y-1">
+                    <li>• Puzzles y rompecabezas</li>
+                    <li>• Juegos de memoria</li>
+                    <li>• Trivia automotriz</li>
+                    <li>• Competencias con otros usuarios</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-roda-blue p-8 rounded-xl text-white">
+              <h3 class="text-2xl font-semibold mb-4">
+                📊 Beneficios del Coffee Break
+              </h3>
+              <div class="grid md:grid-cols-3 gap-4 text-center">
+                <div>
+                  <div class="text-3xl font-bold mb-2">85%</div>
+                  <p class="text-sm opacity-90">Usuarios más satisfechos</p>
+                </div>
+                <div>
+                  <div class="text-3xl font-bold mb-2">40min</div>
+                  <p class="text-sm opacity-90">Tiempo promedio de espera</p>
+                </div>
+                <div>
+                  <div class="text-3xl font-bold mb-2">95%</div>
+                  <p class="text-sm opacity-90">Recomiendan la experiencia</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="text-center">
+              <button
+                onclick="startCoffeeBreakDemo()"
+                class="bg-amber-500 text-white px-8 py-4 rounded-lg font-semibold hover:bg-amber-600 transition-all transform hover:scale-105 shadow-lg"
+              >
+                <span class="flex items-center space-x-2">
+                  <span>☕</span>
+                  <span>Probar Coffee Break</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Service Timeline -->
+        <div class="mt-16 bg-white rounded-xl p-8 shadow-lg">
+          <h3 class="text-2xl font-semibold mb-8 text-center text-roda-blue">
+            🔄 Línea de Tiempo del Servicio
+          </h3>
+          <div class="service-timeline">
+            <div class="timeline-item completed">
+              <div class="timeline-marker">✓</div>
+              <div class="timeline-content">
+                <h4>Recepción del Vehículo</h4>
+                <p>15:00 - Vehículo recibido y registrado</p>
+                <span class="timeline-duration">5 min</span>
+              </div>
+            </div>
+            <div class="timeline-item completed">
+              <div class="timeline-marker">✓</div>
+              <div class="timeline-content">
+                <h4>Diagnóstico Inicial</h4>
+                <p>15:05 - Revisión general y confirmación de servicios</p>
+                <span class="timeline-duration">10 min</span>
+              </div>
+            </div>
+            <div class="timeline-item active">
+              <div class="timeline-marker">🔄</div>
+              <div class="timeline-content">
+                <h4>Cambio de Aceite</h4>
+                <p>15:15 - Drenado de aceite usado e instalación de filtro</p>
+                <span class="timeline-duration">25 min</span>
+              </div>
+            </div>
+            <div class="timeline-item pending">
+              <div class="timeline-marker">⏳</div>
+              <div class="timeline-content">
+                <h4>Revisión Final</h4>
+                <p>Verificación de niveles y prueba de funcionamiento</p>
+                <span class="timeline-duration">10 min</span>
+              </div>
+            </div>
+            <div class="timeline-item pending">
+              <div class="timeline-marker">⏳</div>
+              <div class="timeline-content">
+                <h4>Entrega</h4>
+                <p>Limpieza final y entrega del vehículo</p>
+                <span class="timeline-duration">5 min</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Misión y Visión -->
+    <section
+      id="mision-vision"
+      class="py-20 bg-gradient-to-br from-blue-50 to-indigo-50"
+    >
+      <div class="container mx-auto px-6">
+        <h2 class="text-4xl font-bold text-center mb-16 text-roda-blue">
+          Nuestra Misión y Visión
+        </h2>
+        <div class="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
+          <!-- Misión -->
+          <div
+            class="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="w-16 h-16 bg-roda-blue rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <span class="text-white text-2xl">🎯</span>
+              </div>
+              <h3 class="text-2xl font-bold text-roda-blue">Nuestra Misión</h3>
+            </div>
+            <p class="text-gray-700 text-lg leading-relaxed text-center">
+              Revolucionar el mantenimiento vehicular mediante tecnología
+              inteligente que conecta usuarios y comercios, ofreciendo una
+              experiencia transparente, conveniente y entretenida que transforma
+              la espera en momentos de valor agregado, mientras garantizamos el
+              cuidado óptimo de cada vehículo.
+            </p>
+          </div>
+
+          <!-- Visión -->
+          <div
+            class="bg-white p-8 rounded-xl shadow-lg hover:shadow-xl transition-shadow"
+          >
+            <div class="text-center mb-6">
+              <div
+                class="w-16 h-16 bg-roda-orange rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <span class="text-white text-2xl">🚀</span>
+              </div>
+              <h3 class="text-2xl font-bold text-roda-orange">
+                Nuestra Visión
+              </h3>
+            </div>
+            <p class="text-gray-700 text-lg leading-relaxed text-center">
+              Ser la plataforma líder en Latinoamérica para el mantenimiento
+              vehicular inteligente, creando un ecosistema donde la tecnología,
+              el entretenimiento y el cuidado automotriz se integren
+              perfectamente para mejorar la vida de millones de conductores y
+              fortalecer la economía local de servicios automotrices.
+            </p>
+          </div>
+        </div>
+
+        <!-- Valores -->
+        <div class="mt-16">
+          <h3 class="text-2xl font-bold text-center mb-8 text-roda-blue">
+            Nuestros Valores
+          </h3>
+          <div class="grid md:grid-cols-4 gap-6 max-w-4xl mx-auto">
+            <div class="text-center">
+              <div
+                class="w-12 h-12 bg-roda-orange rounded-full flex items-center justify-center mx-auto mb-3"
+              >
+                <span class="text-white text-xl">🔍</span>
+              </div>
+              <h4 class="font-semibold text-roda-blue mb-2">Transparencia</h4>
+              <p class="text-sm text-gray-600">
+                Información clara y honesta en cada servicio
+              </p>
+            </div>
+            <div class="text-center">
+              <div
+                class="w-12 h-12 bg-roda-orange rounded-full flex items-center justify-center mx-auto mb-3"
+              >
+                <span class="text-white text-xl">🤝</span>
+              </div>
+              <h4 class="font-semibold text-roda-blue mb-2">Confianza</h4>
+              <p class="text-sm text-gray-600">
+                Relaciones sólidas con usuarios y comercios
+              </p>
+            </div>
+            <div class="text-center">
+              <div
+                class="w-12 h-12 bg-roda-orange rounded-full flex items-center justify-center mx-auto mb-3"
+              >
+                <span class="text-white text-xl">💡</span>
+              </div>
+              <h4 class="font-semibold text-roda-blue mb-2">Innovación</h4>
+              <p class="text-sm text-gray-600">
+                Tecnología de vanguardia para mejores soluciones
+              </p>
+            </div>
+            <div class="text-center">
+              <div
+                class="w-12 h-12 bg-roda-orange rounded-full flex items-center justify-center mx-auto mb-3"
+              >
+                <span class="text-white text-xl">🎯</span>
+              </div>
+              <h4 class="font-semibold text-roda-blue mb-2">Excelencia</h4>
+              <p class="text-sm text-gray-600">
+                Calidad superior en cada experiencia
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Funcionalidades -->
+    <section id="funcionalidades" class="py-20 bg-white">
+      <div class="container mx-auto px-6">
+        <h2 class="text-4xl font-bold text-center mb-16 text-roda-blue">
+          ¿Por Qué Elegir RODA?
+        </h2>
+        <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div
+            class="bg-gray-50 p-6 rounded-xl hover:shadow-lg transition-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-roda-orange rounded-lg flex items-center justify-center mb-4"
+            >
+              <span class="text-white text-xl">🚗</span>
+            </div>
+            <h3 class="text-xl font-semibold mb-3 text-roda-blue">
+              Gestión Multi-Vehículo
+            </h3>
+            <p class="text-gray-600">
+              Administra motos y carros desde una sola app. Información
+              completa: marca, modelo, año, combustible y kilometraje en tiempo
+              real.
+            </p>
+          </div>
+
+          <div
+            class="bg-gray-50 p-6 rounded-xl hover:shadow-lg transition-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-roda-orange rounded-lg flex items-center justify-center mb-4"
+            >
+              <span class="text-white text-xl">🔔</span>
+            </div>
+            <h3 class="text-xl font-semibold mb-3 text-roda-blue">
+              Recordatorios Precisos
+            </h3>
+            <p class="text-gray-600">
+              Alertas automáticas cada 5,000 km para cambio de aceite.
+              Recordatorios personalizados para frenos, filtros y más servicios.
+            </p>
+          </div>
+
+          <div
+            class="bg-gray-50 p-6 rounded-xl hover:shadow-lg transition-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-roda-orange rounded-lg flex items-center justify-center mb-4"
+            >
+              <span class="text-white text-xl">💰</span>
+            </div>
+            <h3 class="text-xl font-semibold mb-3 text-roda-blue">
+              Descuentos Exclusivos
+            </h3>
+            <p class="text-gray-600">
+              Acceso a ofertas especiales de talleres, lavaderos y tiendas
+              afiliadas. Ahorra dinero en cada servicio.
+            </p>
+          </div>
+
+          <div
+            class="bg-gray-50 p-6 rounded-xl hover:shadow-lg transition-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-roda-orange rounded-lg flex items-center justify-center mb-4"
+            >
+              <span class="text-white text-xl">📍</span>
+            </div>
+            <h3 class="text-xl font-semibold mb-3 text-roda-blue">
+              Localización GPS
+            </h3>
+            <p class="text-gray-600">
+              Encuentra comercios cercanos con navegación integrada. Filtra por
+              servicios y descuentos disponibles.
+            </p>
+          </div>
+
+          <div
+            class="bg-gray-50 p-6 rounded-xl hover:shadow-lg transition-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-roda-orange rounded-lg flex items-center justify-center mb-4"
+            >
+              <span class="text-white text-xl">🌦️</span>
+            </div>
+            <h3 class="text-xl font-semibold mb-3 text-roda-blue">
+              Alertas Climáticas
+            </h3>
+            <p class="text-gray-600">
+              Predicción meteorológica local. Te avisamos antes de lluvias para
+              planificar lavados y cuidados.
+            </p>
+          </div>
+
+          <div
+            class="bg-gray-50 p-6 rounded-xl hover:shadow-lg transition-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-roda-orange rounded-lg flex items-center justify-center mb-4"
+            >
+              <span class="text-white text-xl">🛡️</span>
+            </div>
+            <h3 class="text-xl font-semibold mb-3 text-roda-blue">
+              Chip GPS Anti-Robo
+            </h3>
+            <p class="text-gray-600">
+              Tecnología de rastreo avanzada con reporte automático a policía.
+              Protección 24/7 contra robo y hurto vehicular.
+            </p>
+          </div>
+
+          <div
+            class="bg-gray-50 p-6 rounded-xl hover:shadow-lg transition-shadow"
+          >
+            <div
+              class="w-12 h-12 bg-roda-orange rounded-lg flex items-center justify-center mb-4"
+            >
+              <span class="text-white text-xl">🎮</span>
+            </div>
+            <h3 class="text-xl font-semibold mb-3 text-roda-blue">
+              Coffee Break Gaming
+            </h3>
+            <p class="text-gray-600">
+              Juegos entretenidos mientras esperas. Rompecabezas, memoria y más.
+              ¡Perfecto para relajarte en el taller!
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Beneficios para Usuarios y Comercios -->
+    <section
+      id="beneficios"
+      class="py-20 bg-gradient-to-br from-green-50 to-blue-50"
+    >
+      <div class="container mx-auto px-6">
+        <h2 class="text-4xl font-bold text-center mb-16 text-roda-blue">
+          Beneficios RODA
+        </h2>
+
+        <div class="grid lg:grid-cols-2 gap-12 max-w-6xl mx-auto">
+          <!-- Beneficios para Usuarios -->
+          <div class="bg-white p-8 rounded-xl shadow-lg">
+            <div class="text-center mb-8">
+              <div
+                class="w-16 h-16 bg-gradient-to-r from-roda-blue to-blue-600 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <span class="text-white text-2xl">👤</span>
+              </div>
+              <h3 class="text-2xl font-bold text-roda-blue">Para Usuarios</h3>
+              <p class="text-gray-600">Conductores de carros y motos</p>
+            </div>
+
+            <div class="space-y-4">
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-green-600 text-sm">💰</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Ahorros Garantizados
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Descuentos del 10% al 25% en servicios de talleres,
+                    lavaderos y repuestos afiliados.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-blue-600 text-sm">🔔</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Recordatorios Inteligentes
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Nunca olvides un mantenimiento. Alertas automáticas cada
+                    5,000 km o según tu programación.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-purple-600 text-sm">☕</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Coffee Break Experience
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Entretenimiento, café y snacks mientras esperas. Convierte
+                    la espera en tiempo de calidad.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-orange-600 text-sm">📍</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Localización Inteligente
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Encuentra el comercio más cercano con los mejores precios y
+                    servicios disponibles.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-red-600 text-sm">🔍</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Transparencia Total
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Ve en tiempo real qué servicios se realizan, materiales
+                    usados y costos detallados.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-indigo-600 text-sm">🚗</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">Multi-Vehículo</h4>
+                  <p class="text-gray-600 text-sm">
+                    Gestiona carros y motos desde una sola app. Historial
+                    completo de cada vehículo.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-yellow-600 text-sm">🌦️</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Alertas Climáticas
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Predicción meteorológica para planificar lavados y cuidados
+                    especiales.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-red-600 text-sm">🛡️</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Protección Anti-Robo
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Chip GPS de alta tecnología con reporte automático a
+                    estaciones policiales cercanas.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Beneficios para Comercios -->
+          <div class="bg-white p-8 rounded-xl shadow-lg">
+            <div class="text-center mb-8">
+              <div
+                class="w-16 h-16 bg-gradient-to-r from-roda-orange to-orange-600 rounded-full flex items-center justify-center mx-auto mb-4"
+              >
+                <span class="text-white text-2xl">🏪</span>
+              </div>
+              <h3 class="text-2xl font-bold text-roda-orange">
+                Para Comercios
+              </h3>
+              <p class="text-gray-600">Talleres, lavaderos y repuestos</p>
+            </div>
+
+            <div class="space-y-4">
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-green-600 text-sm">📈</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">Más Clientes</h4>
+                  <p class="text-gray-600 text-sm">
+                    Acceso a miles de usuarios activos que buscan servicios
+                    automotrices de calidad.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-blue-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-blue-600 text-sm">💳</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Pagos Garantizados
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Sistema de pagos seguro y confiable. Recibe tus pagos
+                    puntualmente.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-purple-600 text-sm">📊</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Analytics Detallados
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Reportes completos de ventas, clientes frecuentes y
+                    tendencias del mercado.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-orange-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-orange-600 text-sm">🎯</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Marketing Dirigido
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Promociona tus servicios a usuarios cercanos que necesitan
+                    exactamente lo que ofreces.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-red-600 text-sm">⭐</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Reputación Digital
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Sistema de calificaciones y reseñas que mejora tu
+                    credibilidad y atrae más clientes.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-indigo-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-indigo-600 text-sm">🛠️</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">
+                    Gestión Simplificada
+                  </h4>
+                  <p class="text-gray-600 text-sm">
+                    Panel de control intuitivo para manejar citas, servicios y
+                    promociones fácilmente.
+                  </p>
+                </div>
+              </div>
+
+              <div class="flex items-start space-x-4">
+                <div
+                  class="w-8 h-8 bg-yellow-100 rounded-full flex items-center justify-center flex-shrink-0"
+                >
+                  <span class="text-yellow-600 text-sm">🤝</span>
+                </div>
+                <div>
+                  <h4 class="font-semibold text-gray-800">Soporte Comercial</h4>
+                  <p class="text-gray-600 text-sm">
+                    Equipo dedicado para ayudarte a maximizar tus ventas y
+                    optimizar tu presencia.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estadísticas de Beneficios -->
+        <div
+          class="mt-16 bg-gradient-to-r from-roda-blue to-roda-orange p-8 rounded-xl text-white"
+        >
+          <h3 class="text-2xl font-bold text-center mb-8">
+            Resultados Comprobados
+          </h3>
+          <div class="grid md:grid-cols-4 gap-6 text-center">
+            <div>
+              <div class="text-3xl font-bold mb-2">$2.4M</div>
+              <p class="text-sm opacity-90">Ahorros generados para usuarios</p>
+            </div>
+            <div>
+              <div class="text-3xl font-bold mb-2">89</div>
+              <p class="text-sm opacity-90">Comercios afiliados activos</p>
+            </div>
+            <div>
+              <div class="text-3xl font-bold mb-2">95%</div>
+              <p class="text-sm opacity-90">Satisfacción de usuarios</p>
+            </div>
+            <div>
+              <div class="text-3xl font-bold mb-2">40%</div>
+              <p class="text-sm opacity-90">Aumento promedio en ventas</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Membresías -->
+    <section id="membresias" class="py-20 bg-gray-50">
+      <div class="container mx-auto px-6">
+        <h2 class="text-4xl font-bold text-center mb-16 text-roda-blue">
+          Planes de Membresía
+        </h2>
+        <div class="grid md:grid-cols-3 gap-8 max-w-6xl mx-auto">
+          <!-- Básico -->
+          <div
+            class="bg-white rounded-xl p-8 shadow-lg hover:shadow-xl transition-shadow"
+          >
+            <div class="text-center mb-6">
+              <h3 class="text-2xl font-bold text-roda-blue mb-2">Básico</h3>
+              <div
+                class="text-4xl font-bold text-roda-orange mb-2"
+                id="basicPrice"
+              >
+                $9.99
+              </div>
+              <p class="text-gray-600">por mes</p>
+            </div>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Hasta 2 vehículos</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Recordatorios básicos</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Localización de comercios</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Descuentos hasta 10%</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Juegos básicos</span>
+              </li>
+            </ul>
+            <button
+              class="w-full bg-roda-blue text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition-colors"
+            >
+              Comenzar Gratis
+            </button>
+          </div>
+
+          <!-- Premium -->
+          <div
+            class="bg-gradient-to-b from-roda-orange to-orange-600 rounded-xl p-8 shadow-lg hover:shadow-xl transition-shadow text-white relative"
+          >
+            <div
+              class="absolute top-0 left-1/2 transform -translate-x-1/2 -translate-y-1/2"
+            >
+              <span
+                class="bg-yellow-400 text-roda-blue px-4 py-1 rounded-full text-sm font-bold"
+                >MÁS POPULAR</span
+              >
+            </div>
+            <div class="text-center mb-6">
+              <h3 class="text-2xl font-bold mb-2">Premium</h3>
+              <div class="text-4xl font-bold mb-2" id="premiumPrice">
+                $19.99
+              </div>
+              <p class="opacity-90">por mes</p>
+            </div>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-center">
+                <span class="text-yellow-300 mr-3">✓</span>
+                <span>Vehículos ilimitados</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-yellow-300 mr-3">✓</span>
+                <span>Recordatorios inteligentes</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-yellow-300 mr-3">✓</span>
+                <span>Alertas climáticas</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-yellow-300 mr-3">✓</span>
+                <span>Descuentos hasta 25%</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-yellow-300 mr-3">✓</span>
+                <span>Juegos premium</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-yellow-300 mr-3">✓</span>
+                <span>Soporte prioritario</span>
+              </li>
+            </ul>
+            <button
+              class="w-full bg-white text-roda-orange py-3 rounded-lg font-semibold hover:bg-gray-100 transition-colors"
+            >
+              Elegir Premium
+            </button>
+          </div>
+
+          <!-- Comercios -->
+          <div
+            class="bg-white rounded-xl p-8 shadow-lg hover:shadow-xl transition-shadow"
+          >
+            <div class="text-center mb-6">
+              <h3 class="text-2xl font-bold text-roda-blue mb-2">Comercios</h3>
+              <div
+                class="text-4xl font-bold text-roda-orange mb-2"
+                id="commercePrice"
+              >
+                $49.99
+              </div>
+              <p class="text-gray-600">por mes</p>
+            </div>
+            <ul class="space-y-3 mb-8">
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Perfil de negocio</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Gestión de ofertas</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Analytics detallados</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Promoción destacada</span>
+              </li>
+              <li class="flex items-center">
+                <span class="text-green-500 mr-3">✓</span>
+                <span>Soporte comercial</span>
+              </li>
+            </ul>
+            <button
+              class="w-full bg-roda-blue text-white py-3 rounded-lg font-semibold hover:bg-blue-800 transition-colors"
+            >
+              Afiliar Comercio
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Afiliación Section -->
+    <section id="afiliacion" class="py-20 bg-white">
+      <div class="container mx-auto px-6">
+        <h2 class="text-4xl font-bold text-center mb-16 text-roda-blue">
+          Requisitos de Afiliación
+        </h2>
+        <div class="max-w-6xl mx-auto">
+          <div class="grid lg:grid-cols-2 gap-12">
+            <!-- Para Usuarios -->
+            <div class="bg-gray-50 p-8 rounded-xl">
+              <h3 class="text-2xl font-semibold mb-6 text-roda-blue">
+                👤 Registro de Usuarios
+              </h3>
+              <div class="space-y-6">
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-roda-orange rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+                  >
+                    1
+                  </div>
+                  <div>
+                    <h4 class="font-semibold mb-2">Información Personal</h4>
+                    <ul class="text-gray-600 space-y-1 text-sm">
+                      <li>• Email válido y verificado</li>
+                      <li>• Número de teléfono móvil</li>
+                      <li>• Ubicación (para servicios locales)</li>
+                      <li>• Edad mínima: 18 años</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-roda-orange rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+                  >
+                    2
+                  </div>
+                  <div>
+                    <h4 class="font-semibold mb-2">Datos del Vehículo</h4>
+                    <ul class="text-gray-600 space-y-1 text-sm">
+                      <li>• Marca y modelo</li>
+                      <li>• Año de fabricación</li>
+                      <li>• Tipo de combustible</li>
+                      <li>• Kilometraje actual</li>
+                      <li>• Placa del vehículo</li>
+                      <li class="text-red-600 font-semibold">
+                        • ⚠️ Registro del vehículo a tu nombre (OBLIGATORIO)
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-roda-orange rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+                  >
+                    3
+                  </div>
+                  <div>
+                    <h4 class="font-semibold mb-2">Permisos Requeridos</h4>
+                    <ul class="text-gray-600 space-y-1 text-sm">
+                      <li>• Acceso a ubicación GPS</li>
+                      <li>• Notificaciones push</li>
+                      <li>• Acceso a cámara (opcional)</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Para Comercios -->
+            <div class="bg-roda-blue p-8 rounded-xl text-white">
+              <h3 class="text-2xl font-semibold mb-6">
+                🏪 Afiliación de Comercios
+              </h3>
+              <div class="space-y-6">
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-roda-orange rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+                  >
+                    1
+                  </div>
+                  <div>
+                    <h4 class="font-semibold mb-2">Documentación Legal</h4>
+                    <ul class="opacity-90 space-y-1 text-sm">
+                      <li>• RUT o NIT vigente</li>
+                      <li>• Cámara de Comercio actualizada</li>
+                      <li>• Licencia de funcionamiento</li>
+                      <li>• Póliza de responsabilidad civil</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-roda-orange rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+                  >
+                    2
+                  </div>
+                  <div>
+                    <h4 class="font-semibold mb-2">Información del Negocio</h4>
+                    <ul class="opacity-90 space-y-1 text-sm">
+                      <li>• Dirección física verificable</li>
+                      <li>• Horarios de atención</li>
+                      <li>• Servicios ofrecidos</li>
+                      <li>• Capacidad de atención</li>
+                      <li>• Fotos del establecimiento</li>
+                    </ul>
+                  </div>
+                </div>
+                <div class="flex items-start space-x-4">
+                  <div
+                    class="w-8 h-8 bg-roda-orange rounded-full flex items-center justify-center text-white font-bold text-sm flex-shrink-0"
+                  >
+                    3
+                  </div>
+                  <div>
+                    <h4 class="font-semibold mb-2">Requisitos Técnicos</h4>
+                    <ul class="opacity-90 space-y-1 text-sm">
+                      <li>• Mínimo 2 años de experiencia</li>
+                      <li>• Personal certificado</li>
+                      <li>• Equipos y herramientas adecuadas</li>
+                      <li>• Sistema de facturación</li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Normas y Políticas -->
+          <div
+            class="mt-12 bg-yellow-50 border-l-4 border-yellow-400 p-6 rounded-r-lg"
+          >
+            <h4 class="text-lg font-semibold text-yellow-800 mb-4">
+              📋 Normas y Políticas Importantes
+            </h4>
+            <div class="grid md:grid-cols-2 gap-6 text-sm">
+              <div>
+                <h5 class="font-semibold text-yellow-800 mb-2">
+                  Para Usuarios:
+                </h5>
+                <ul class="text-yellow-700 space-y-1">
+                  <li>• Información veraz y actualizada</li>
+                  <li>• Uso responsable de la aplicación</li>
+                  <li>• Respeto hacia comercios afiliados</li>
+                  <li>• Cumplimiento de términos y condiciones</li>
+                </ul>
+              </div>
+              <div>
+                <h5 class="font-semibold text-yellow-800 mb-2">
+                  Para Comercios:
+                </h5>
+                <ul class="text-yellow-700 space-y-1">
+                  <li>• Calidad garantizada en servicios</li>
+                  <li>• Precios justos y transparentes</li>
+                  <li>• Atención al cliente profesional</li>
+                  <li>• Cumplimiento de ofertas publicadas</li>
+                  <li>• Reportes mensuales de actividad</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Download Section -->
+    <section class="py-20 gradient-bg text-white">
+      <div class="container mx-auto px-6 text-center">
+        <h2 class="text-4xl font-bold mb-6">¡Descarga RODA Ahora!</h2>
+        <p class="text-xl mb-8 max-w-2xl mx-auto">
+          Únete a miles de usuarios que ya confían en RODA para el mantenimiento
+          de sus vehículos.
+        </p>
+        <div class="flex justify-center space-x-6 mb-8">
+          <div
+            class="bg-black text-white px-6 py-3 rounded-lg flex items-center space-x-3 hover:bg-gray-800 transition-colors cursor-pointer"
+          >
+            <span class="text-2xl">📱</span>
+            <div class="text-left">
+              <p class="text-xs">Descargar en</p>
+              <p class="font-semibold">App Store</p>
+            </div>
+          </div>
+          <div
+            class="bg-black text-white px-6 py-3 rounded-lg flex items-center space-x-3 hover:bg-gray-800 transition-colors cursor-pointer"
+          >
+            <span class="text-2xl">🤖</span>
+            <div class="text-left">
+              <p class="text-xs">Disponible en</p>
+              <p class="font-semibold">Google Play</p>
+            </div>
+          </div>
+        </div>
+        <p class="text-sm opacity-90">Compatible con iOS 12+ y Android 8+</p>
+      </div>
+    </section>
+
+    <!-- Login Modal -->
+    <div
+      id="loginModal"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop z-50 flex items-center justify-center"
+    >
+      <div class="bg-white rounded-xl p-8 max-w-md w-full mx-4 fade-in">
+        <div class="text-center mb-6">
+          <h3 class="text-2xl font-bold text-roda-blue mb-2">Iniciar Sesión</h3>
+          <p class="text-gray-600">Accede a tu cuenta RODA</p>
+        </div>
+        <form class="space-y-4">
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Email</label
+            >
+            <input
+              type="email"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-roda-orange focus:border-transparent"
+            />
+          </div>
+          <div>
+            <label class="block text-sm font-medium text-gray-700 mb-2"
+              >Contraseña</label
+            >
+            <input
+              type="password"
+              class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-roda-orange focus:border-transparent"
+            />
+          </div>
+          <button
+            type="button"
+            onclick="showUserDashboard()"
+            class="w-full bg-roda-orange text-white py-2 rounded-lg font-medium hover:bg-orange-600 transition-colors"
+          >
+            Iniciar Sesión
+          </button>
+        </form>
+        <button
+          onclick="hideLoginModal()"
+          class="absolute top-4 right-4 text-gray-400 hover:text-gray-600"
+        >
+          <span class="text-2xl">×</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Admin Panel -->
+    <div
+      id="adminPanel"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop z-50 flex items-center justify-center"
+    >
+      <div
+        class="bg-white rounded-xl max-w-6xl w-full mx-4 max-h-[90vh] overflow-y-auto fade-in"
+      >
+        <div class="gradient-bg text-white p-6 rounded-t-xl">
+          <h3 class="text-2xl font-bold">Panel de Administrador</h3>
+          <p class="opacity-90">
+            Gestión de usuarios, comercios y precios de membresías
+          </p>
+        </div>
+
+        <div class="p-6">
+          <!-- Configuración de Precios -->
+          <div class="mb-8 bg-yellow-50 p-6 rounded-lg">
+            <h4 class="text-xl font-semibold mb-4 text-roda-blue">
+              💰 Configuración de Precios
+            </h4>
+            <div class="grid md:grid-cols-3 gap-4">
+              <div>
+                <label class="block text-sm font-medium mb-2"
+                  >Plan Básico ($)</label
+                >
+                <input
+                  type="number"
+                  id="adminBasicPrice"
+                  value="9.99"
+                  step="0.01"
+                  class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-roda-orange focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2"
+                  >Plan Premium ($)</label
+                >
+                <input
+                  type="number"
+                  id="adminPremiumPrice"
+                  value="19.99"
+                  step="0.01"
+                  class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-roda-orange focus:border-transparent"
+                />
+              </div>
+              <div>
+                <label class="block text-sm font-medium mb-2"
+                  >Plan Comercios ($)</label
+                >
+                <input
+                  type="number"
+                  id="adminCommercePrice"
+                  value="49.99"
+                  step="0.01"
+                  class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-roda-orange focus:border-transparent"
+                />
+              </div>
+            </div>
+            <div class="mt-4 flex space-x-4">
+              <button
+                onclick="updatePrices()"
+                class="bg-roda-orange text-white px-6 py-2 rounded-lg hover:bg-orange-600 transition-colors"
+              >
+                💾 Actualizar Precios
+              </button>
+              <button
+                onclick="resetPrices()"
+                class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+              >
+                🔄 Restaurar Valores
+              </button>
+            </div>
+            <div id="priceUpdateMessage" class="mt-3 text-sm hidden"></div>
+          </div>
+
+          <div class="grid md:grid-cols-2 gap-8">
+            <!-- Usuarios Registrados -->
+            <div>
+              <h4 class="text-xl font-semibold mb-4 text-roda-blue">
+                Usuarios Registrados
+              </h4>
+              <div class="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto">
+                <div id="usersList" class="space-y-3">
+                  <div
+                    class="flex items-center justify-between p-3 bg-white rounded border"
+                  >
+                    <div>
+                      <p class="font-medium">Juan Pérez</p>
+                      <p class="text-sm text-gray-600">juan@email.com</p>
+                      <p class="text-xs text-gray-500">
+                        Plan Premium • 2 vehículos
+                      </p>
+                    </div>
+                    <span
+                      class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
+                      >Activo</span
+                    >
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-3 bg-white rounded border"
+                  >
+                    <div>
+                      <p class="font-medium">María González</p>
+                      <p class="text-sm text-gray-600">maria@email.com</p>
+                      <p class="text-xs text-gray-500">
+                        Plan Básico • 1 vehículo
+                      </p>
+                    </div>
+                    <span
+                      class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
+                      >Activo</span
+                    >
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-3 bg-white rounded border"
+                  >
+                    <div>
+                      <p class="font-medium">Carlos Rodríguez</p>
+                      <p class="text-sm text-gray-600">carlos@email.com</p>
+                      <p class="text-xs text-gray-500">
+                        Plan Premium • 3 vehículos
+                      </p>
+                    </div>
+                    <span
+                      class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
+                      >Activo</span
+                    >
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 text-center">
+                <p class="text-sm text-gray-600">
+                  Total: <span class="font-semibold">1,247 usuarios</span>
+                </p>
+                <p class="text-xs text-gray-500">Básico: 523 | Premium: 724</p>
+              </div>
+            </div>
+
+            <!-- Comercios Afiliados -->
+            <div>
+              <h4 class="text-xl font-semibold mb-4 text-roda-blue">
+                Comercios Afiliados
+              </h4>
+              <div class="bg-gray-50 rounded-lg p-4 max-h-64 overflow-y-auto">
+                <div id="commercesList" class="space-y-3">
+                  <div
+                    class="flex items-center justify-between p-3 bg-white rounded border"
+                  >
+                    <div>
+                      <p class="font-medium">Taller Mecánico El Experto</p>
+                      <p class="text-sm text-gray-600">Av. Principal 123</p>
+                      <p class="text-xs text-gray-500">
+                        Plan Comercios • 45 clientes/mes
+                      </p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <button
+                        onclick="toggleCommerce(this)"
+                        class="px-3 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600"
+                      >
+                        Activo
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-3 bg-white rounded border"
+                  >
+                    <div>
+                      <p class="font-medium">Lavadero Premium</p>
+                      <p class="text-sm text-gray-600">Calle 45 #67-89</p>
+                      <p class="text-xs text-gray-500">
+                        Plan Comercios • 32 clientes/mes
+                      </p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <button
+                        onclick="toggleCommerce(this)"
+                        class="px-3 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600"
+                      >
+                        Activo
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    class="flex items-center justify-between p-3 bg-white rounded border"
+                  >
+                    <div>
+                      <p class="font-medium">Repuestos AutoMax</p>
+                      <p class="text-sm text-gray-600">
+                        Centro Comercial Plaza
+                      </p>
+                      <p class="text-xs text-gray-500">
+                        Plan Comercios • 28 clientes/mes
+                      </p>
+                    </div>
+                    <div class="flex items-center space-x-2">
+                      <button
+                        onclick="toggleCommerce(this)"
+                        class="px-3 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600"
+                      >
+                        Inactivo
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="mt-4 text-center">
+                <p class="text-sm text-gray-600">
+                  Total: <span class="font-semibold">89 comercios</span>
+                </p>
+                <p class="text-xs text-gray-500">Activos: 76 | Inactivos: 13</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-8 flex justify-center space-x-4">
+            <button
+              class="bg-roda-blue text-white px-6 py-2 rounded-lg hover:bg-blue-800 transition-colors"
+            >
+              Exportar Datos
+            </button>
+            <button
+              onclick="hideAdminPanel()"
+              class="bg-gray-500 text-white px-6 py-2 rounded-lg hover:bg-gray-600 transition-colors"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- User Dashboard -->
+    <div
+      id="userDashboard"
+      class="hidden fixed inset-0 bg-black bg-opacity-50 modal-backdrop z-50 flex items-center justify-center"
+    >
+      <div
+        class="bg-white rounded-xl max-w-4xl w-full mx-4 max-h-[90vh] overflow-y-auto fade-in"
+      >
+        <div class="gradient-bg text-white p-6 rounded-t-xl">
+          <h3 class="text-2xl font-bold">¡Bienvenido a RODA!</h3>
+          <p class="opacity-90">
+            Tu dashboard personal de mantenimiento vehicular
+          </p>
+        </div>
+
+        <div class="p-6">
+          <div class="grid md:grid-cols-2 gap-6">
+            <div class="bg-gray-50 p-6 rounded-lg">
+              <h4 class="text-lg font-semibold mb-4 text-roda-blue">
+                Mis Vehículos
+              </h4>
+              <div class="space-y-3">
+                <div class="bg-white p-4 rounded border">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <p class="font-medium">Honda Civic 2020</p>
+                      <p class="text-sm text-gray-600">Gasolina • 45,230 km</p>
+                    </div>
+                    <span
+                      class="px-2 py-1 bg-yellow-100 text-yellow-800 rounded text-xs"
+                      >Próximo servicio</span
+                    >
+                  </div>
+                  <div class="mt-2">
+                    <p class="text-xs text-gray-500">
+                      Cambio de aceite en 770 km
+                    </p>
+                    <p class="text-xs text-gray-500">
+                      Aceite recomendado: 5W-30
+                    </p>
+                  </div>
+                </div>
+                <div class="bg-white p-4 rounded border">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <p class="font-medium">Yamaha FZ25 2019</p>
+                      <p class="text-sm text-gray-600">Gasolina • 28,450 km</p>
+                    </div>
+                    <span
+                      class="px-2 py-1 bg-green-100 text-green-800 rounded text-xs"
+                      >Al día</span
+                    >
+                  </div>
+                  <div class="mt-2">
+                    <p class="text-xs text-gray-500">
+                      Próximo servicio en 1,550 km
+                    </p>
+                    <p class="text-xs text-gray-500">
+                      Aceite recomendado: 10W-40
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="bg-gray-50 p-6 rounded-lg">
+              <h4 class="text-lg font-semibold mb-4 text-roda-blue">
+                Ofertas Cercanas
+              </h4>
+              <div class="space-y-3">
+                <div class="bg-white p-4 rounded border">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <p class="font-medium">Taller El Experto</p>
+                      <p class="text-sm text-gray-600">A 2.3 km • ⭐ 4.8</p>
+                    </div>
+                    <span
+                      class="px-2 py-1 bg-roda-orange text-white rounded text-xs"
+                      >20% OFF</span
+                    >
+                  </div>
+                  <p class="text-xs text-gray-500 mt-1">
+                    Cambio de aceite + filtro • Coffee break incluido
+                  </p>
+                </div>
+                <div class="bg-white p-4 rounded border">
+                  <div class="flex justify-between items-start">
+                    <div>
+                      <p class="font-medium">Lavadero Premium</p>
+                      <p class="text-sm text-gray-600">A 1.8 km • ⭐ 4.6</p>
+                    </div>
+                    <span
+                      class="px-2 py-1 bg-roda-orange text-white rounded text-xs"
+                      >15% OFF</span
+                    >
+                  </div>
+                  <p class="text-xs text-gray-500 mt-1">
+                    Lavado completo + encerado • Zona de juegos
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-6 text-center">
+            <button
+              onclick="hideUserDashboard()"
+              class="bg-roda-blue text-white px-6 py-2 rounded-lg hover:bg-blue-800 transition-colors"
+            >
+              Cerrar
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-roda-blue text-white py-12">
+      <div class="container mx-auto px-6">
+        <div class="grid md:grid-cols-4 gap-8">
+          <div>
+            <div class="flex items-center space-x-3 mb-4">
+              <div
+                class="w-8 h-8 bg-roda-orange rounded-full flex items-center justify-center"
+              >
+                <span class="text-white font-bold">R</span>
+              </div>
+              <h3 class="text-xl font-bold">RODA</h3>
+            </div>
+            <p class="text-gray-300">
+              Tu asistente personal para el mantenimiento vehicular inteligente
+              con entretenimiento incluido.
+            </p>
+          </div>
+          <div>
+            <h4 class="font-semibold mb-4">Funcionalidades</h4>
+            <ul class="space-y-2 text-gray-300">
+              <li>Gestión Multi-Vehículo</li>
+              <li>Recordatorios Inteligentes</li>
+              <li>Descuentos Exclusivos</li>
+              <li>Localización GPS</li>
+              <li>Juegos y Entretenimiento</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold mb-4">Soporte</h4>
+            <ul class="space-y-2 text-gray-300">
+              <li>Centro de Ayuda</li>
+              <li>Contacto: info@roda.app</li>
+              <li>Comercios: comercios@roda.app</li>
+              <li>Términos de Uso</li>
+              <li>Política de Privacidad</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="font-semibold mb-4">Membresías</h4>
+            <ul class="space-y-2 text-gray-300">
+              <li>Plan Básico - $9.99/mes</li>
+              <li>Plan Premium - $19.99/mes</li>
+              <li>Plan Comercios - $49.99/mes</li>
+              <li>Prueba gratuita 30 días</li>
+            </ul>
+          </div>
+        </div>
+        <div
+          class="border-t border-gray-700 mt-8 pt-8 text-center text-gray-300"
+        >
+          <p>
+            &copy; 2024 RODA. Todos los derechos reservados. | Versión 2.1.0
+          </p>
+        </div>
+      </div>
+    </footer>
+
+    <script>
+      // Loading Screen Animation
+      let speedCounter = 0;
+      const speedInterval = setInterval(() => {
+        speedCounter += 2;
+        document.getElementById("speedNumber").textContent = speedCounter;
+        if (speedCounter >= 100) {
+          clearInterval(speedInterval);
+          setTimeout(() => {
+            document.getElementById("loadingScreen").style.opacity = "0";
+            setTimeout(() => {
+              document.getElementById("loadingScreen").style.display = "none";
+            }, 1000);
+          }, 1000);
+        }
+      }, 30);
+
+      // Create particles
+      function createParticles() {
+        const particlesContainer = document.getElementById("particles");
+        for (let i = 0; i < 50; i++) {
+          const particle = document.createElement("div");
+          particle.className = "particle";
+          particle.style.left = Math.random() * 100 + "%";
+          particle.style.animationDelay = Math.random() * 6 + "s";
+          particle.style.animationDuration = Math.random() * 3 + 3 + "s";
+          particlesContainer.appendChild(particle);
+        }
+      }
+      createParticles();
+
+      // Device Switching
+      let currentDevice = "phone";
+
+      function switchDevice(device) {
+        // Update button states
+        document
+          .querySelectorAll(".device-btn")
+          .forEach((btn) => btn.classList.remove("active"));
+        document.getElementById(device + "Btn").classList.add("active");
+
+        // Update device visibility
+        document
+          .querySelectorAll(".device-3d")
+          .forEach((d) => d.classList.remove("active"));
+        document.getElementById(device + "3d").classList.add("active");
+
+        currentDevice = device;
+      }
+
+      // Motion Detection Simulation
+      let motionStates = [
+        {
+          icon: "🚶‍♂️",
+          mode: "Caminando",
+          speed: "3.2 km/h",
+          notification:
+            "Modo peatón detectado<br><small>No se cuenta kilometraje</small>",
+        },
+        {
+          icon: "🚗",
+          mode: "Conduciendo",
+          speed: "45 km/h",
+          notification:
+            "Vehículo en movimiento detectado<br><small>Contando kilometraje automáticamente</small>",
+        },
+        {
+          icon: "🏃‍♂️",
+          mode: "Corriendo",
+          speed: "8.5 km/h",
+          notification:
+            "Actividad física detectada<br><small>Modo ejercicio activado</small>",
+        },
+        {
+          icon: "🅿️",
+          mode: "Estacionado",
+          speed: "0 km/h",
+          notification:
+            "Vehículo estacionado<br><small>Monitoreo en pausa</small>",
+        },
+        {
+          icon: "🏍️",
+          mode: "En Moto",
+          speed: "35 km/h",
+          notification:
+            "Motocicleta en movimiento<br><small>Contando kilometraje de moto</small>",
+        },
+      ];
+
+      let currentMotionIndex = 0;
+
+      function updateMotionState() {
+        const state = motionStates[currentMotionIndex];
+
+        // Update motion display
+        const motionIcon = document.getElementById("motionIcon");
+        const motionMode = document.getElementById("motionMode");
+        const motionSpeed = document.getElementById("motionSpeed");
+        const notificationContent = document.getElementById(
+          "notificationContent"
+        );
+        const vehicleState = document.getElementById("vehicleState");
+
+        if (motionIcon) motionIcon.textContent = state.icon;
+        if (motionMode) motionMode.textContent = state.mode;
+        if (motionSpeed) motionSpeed.textContent = state.speed;
+        if (notificationContent)
+          notificationContent.innerHTML = state.notification;
+
+        // Update vehicle state
+        if (vehicleState) {
+          const stateIcon = vehicleState.querySelector(".state-icon");
+          const stateText = vehicleState.querySelector(".state-text");
+
+          if (state.mode === "Conduciendo" || state.mode === "En Moto") {
+            stateIcon.textContent = "🚗";
+            stateText.textContent = "En Movimiento";
+            stateText.style.color = "#F93800";
+            vehicleState.style.background = "rgba(249, 56, 0, 0.1)";
+          } else if (state.mode === "Estacionado") {
+            stateIcon.textContent = "🅿️";
+            stateText.textContent = "Estacionado";
+            stateText.style.color = "#4CAF50";
+            vehicleState.style.background = "rgba(76, 175, 80, 0.1)";
+          } else {
+            stateIcon.textContent = "👤";
+            stateText.textContent = "Usuario Activo";
+            stateText.style.color = "#2196F3";
+            vehicleState.style.background = "rgba(33, 150, 243, 0.1)";
+          }
+        }
+
+        currentMotionIndex = (currentMotionIndex + 1) % motionStates.length;
+      }
+
+      // Start motion detection demo
+      function startMotionDemo() {
+        // Show notification
+        alert(
+          "🎯 Demo de Detección Iniciado!\n\n" +
+            "• Observa cómo cambia el estado de movimiento\n" +
+            "• Los sensores se activan automáticamente\n" +
+            "• Las notificaciones aparecen en tiempo real\n" +
+            "• El kilometraje solo se cuenta al conducir\n\n" +
+            "¡La IA de RODA detecta tu actividad con 98.5% de precisión!"
+        );
+
+        // Start automatic state changes
+        setInterval(updateMotionState, 4000);
+      }
+
+      // Animate KM Counter with realistic increments
+      let kmValue = 45230;
+      let isVehicleMoving = false;
+
+      function updateKilometers() {
+        const currentState = motionStates[currentMotionIndex];
+
+        // Only increment if in vehicle mode
+        if (
+          currentState.mode === "Conduciendo" ||
+          currentState.mode === "En Moto"
+        ) {
+          if (!isVehicleMoving) {
+            isVehicleMoving = true;
+          }
+          // Realistic increment based on speed and time
+          const speedKmh = parseFloat(currentState.speed);
+          const incrementPerSecond = speedKmh / 3600; // km per second
+          kmValue += incrementPerSecond * 2; // Update every 2 seconds
+        } else {
+          isVehicleMoving = false;
+        }
+
+        // Update display
+        const vehicleKm = document.getElementById("vehicleKm");
+        if (vehicleKm) {
+          vehicleKm.textContent = Math.floor(kmValue).toLocaleString() + " km";
+        }
+      }
+
+      setInterval(updateKilometers, 2000);
+
+      // Sensor Activity Simulation
+      function simulateSensorActivity() {
+        const sensors = document.querySelectorAll(".sensor-indicator");
+        sensors.forEach((sensor, index) => {
+          // Randomly activate/deactivate sensors to show activity
+          setTimeout(() => {
+            sensor.classList.toggle("active");
+            setTimeout(() => {
+              sensor.classList.add("active"); // Always return to active
+            }, 500);
+          }, index * 200);
+        });
+      }
+
+      setInterval(simulateSensorActivity, 3000);
+
+      // Update time display
+      function updateTime() {
+        const now = new Date();
+        const timeStr =
+          now.getHours().toString().padStart(2, "0") +
+          ":" +
+          now.getMinutes().toString().padStart(2, "0");
+
+        const timeElements = document.querySelectorAll(".time");
+        timeElements.forEach((el) => (el.textContent = timeStr));
+      }
+
+      setInterval(updateTime, 1000);
+      updateTime(); // Initial call
+
+      // Battery simulation
+      let batteryLevel = 85;
+      function updateBattery() {
+        batteryLevel = Math.max(20, batteryLevel - Math.random() * 2);
+        const batteryElements = document.querySelectorAll(".battery");
+        batteryElements.forEach((el) => {
+          el.textContent = `🔋 ${Math.floor(batteryLevel)}%`;
+        });
+      }
+
+      setInterval(updateBattery, 30000); // Update every 30 seconds
+
+      // Initialize motion demo on page load
+      setTimeout(() => {
+        updateMotionState();
+        startMotionDemo();
+      }, 5000); // Start after loading animation
+
+      // Coffee Break Demo Functions
+      let coffeeBreakActive = false;
+      let serviceProgress = 60;
+      let timeRemaining = 45;
+
+      function startCoffeeBreakDemo() {
+        if (coffeeBreakActive) return;
+
+        coffeeBreakActive = true;
+
+        // Show demo notification
+        alert(
+          "☕ ¡Coffee Break Demo Iniciado!\n\n" +
+            "• Observa el progreso del servicio en tiempo real\n" +
+            "• Ve las recomendaciones personalizadas\n" +
+            "• Conoce los detalles y costos del servicio\n" +
+            "• Recibe notificaciones de actualización\n\n" +
+            "¡La experiencia perfecta mientras esperas!"
+        );
+
+        // Start service progress simulation
+        simulateServiceProgress();
+
+        // Start recommendation cycling
+        cycleRecommendations();
+
+        // Start service notifications
+        updateServiceNotifications();
+
+        // Update service details dynamically
+        updateServiceDetails();
+      }
+
+      function simulateServiceProgress() {
+        const progressFill = document.getElementById("progressFill");
+        const timeRemainingEl = document.getElementById("timeRemaining");
+
+        const progressInterval = setInterval(() => {
+          if (!coffeeBreakActive) {
+            clearInterval(progressInterval);
+            return;
+          }
+
+          // Update progress
+          serviceProgress += Math.random() * 2;
+          if (serviceProgress > 100) serviceProgress = 100;
+
+          // Update time remaining
+          timeRemaining = Math.max(0, timeRemaining - 1);
+
+          // Update UI
+          if (progressFill) {
+            progressFill.style.width = serviceProgress + "%";
+          }
+
+          if (timeRemainingEl) {
+            timeRemainingEl.textContent = timeRemaining + " min";
+          }
+
+          // Update service steps
+          updateServiceSteps();
+
+          // Complete demo when done
+          if (serviceProgress >= 100) {
+            completeServiceDemo();
+            clearInterval(progressInterval);
+          }
+        }, 2000);
+      }
+
+      function updateServiceSteps() {
+        const steps = document.querySelectorAll(".step");
+
+        if (serviceProgress >= 20) {
+          steps[0]?.classList.add("completed");
+          steps[0]?.classList.remove("active");
+        }
+
+        if (serviceProgress >= 40) {
+          steps[1]?.classList.add("completed");
+          steps[1]?.classList.remove("active");
+          steps[2]?.classList.add("active");
+          steps[2]?.classList.remove("pending");
+        }
+
+        if (serviceProgress >= 80) {
+          steps[2]?.classList.add("completed");
+          steps[2]?.classList.remove("active");
+        }
+      }
+
+      let currentRecommendation = 0;
+      const recommendations = [
+        {
+          icon: "☕",
+          title: "Café Premium",
+          description: "Cappuccino + Croissant",
+          price: "$8.500",
+          type: "order",
+        },
+        {
+          icon: "🥪",
+          title: "Snack Combo",
+          description: "Sandwich + Jugo Natural",
+          price: "$12.000",
+          type: "order",
+        },
+        {
+          icon: "🎮",
+          title: "Zona Gaming",
+          description: "Puzzle Challenge",
+          price: "Gratis",
+          type: "play",
+        },
+        {
+          icon: "📚",
+          title: "Lectura",
+          description: "Revista AutoMundo",
+          price: "Gratis",
+          type: "read",
+        },
+        {
+          icon: "🎵",
+          title: "Música Relajante",
+          description: "Playlist Café",
+          price: "Gratis",
+          type: "play",
+        },
+      ];
+
+      function cycleRecommendations() {
+        const recInterval = setInterval(() => {
+          if (!coffeeBreakActive) {
+            clearInterval(recInterval);
+            return;
+          }
+
+          // Remove active class from all cards
+          document.querySelectorAll(".rec-card").forEach((card) => {
+            card.classList.remove("active");
+          });
+
+          // Update recommendation content
+          const rec = recommendations[currentRecommendation];
+          const activeCard = document.getElementById("recCard1");
+
+          if (activeCard) {
+            const icon = activeCard.querySelector(".rec-icon");
+            const title = activeCard.querySelector("h5");
+            const description = activeCard.querySelector("p");
+            const price = activeCard.querySelector(".rec-price");
+            const button = activeCard.querySelector("button");
+
+            if (icon) icon.textContent = rec.icon;
+            if (title) title.textContent = rec.title;
+            if (description) description.textContent = rec.description;
+            if (price) price.textContent = rec.price;
+
+            if (button) {
+              button.textContent =
+                rec.type === "order"
+                  ? "Pedir"
+                  : rec.type === "play"
+                  ? "Jugar"
+                  : "Leer";
+              button.className =
+                rec.type === "order"
+                  ? "order-btn"
+                  : rec.type === "play"
+                  ? "play-btn"
+                  : "read-btn";
+            }
+
+            activeCard.classList.add("active");
+          }
+
+          currentRecommendation =
+            (currentRecommendation + 1) % recommendations.length;
+        }, 4000);
+      }
+
+      const serviceNotifications = [
+        "Vehículo recibido y en proceso de diagnóstico inicial.",
+        "Diagnóstico completado. Iniciando drenado de aceite usado.",
+        "Aceite drenado completamente. Instalando filtro nuevo.",
+        "Filtro instalado. Agregando aceite nuevo Mobil 1 5W-30.",
+        "Verificando niveles y realizando prueba de funcionamiento.",
+        "Servicio casi completado. Preparando vehículo para entrega.",
+      ];
+
+      let currentNotificationIndex = 0;
+
+      function updateServiceNotifications() {
+        const notificationInterval = setInterval(() => {
+          if (
+            !coffeeBreakActive ||
+            currentNotificationIndex >= serviceNotifications.length
+          ) {
+            clearInterval(notificationInterval);
+            return;
+          }
+
+          const notification = document.querySelector(
+            ".live-notification .notification-text p"
+          );
+          if (notification) {
+            notification.textContent =
+              serviceNotifications[currentNotificationIndex];
+          }
+
+          currentNotificationIndex++;
+        }, 6000);
+      }
+
+      const serviceItems = [
+        { icon: "🛢️", text: "Aceite Mobil 1 5W-30 (4L)", price: "$45.000" },
+        { icon: "🔧", text: "Filtro de aceite OEM", price: "$12.000" },
+        { icon: "👨‍🔧", text: "Mano de obra", price: "$25.000" },
+        { icon: "🧽", text: "Limpieza del motor", price: "$8.000" },
+        { icon: "🔍", text: "Inspección general", price: "$5.000" },
+      ];
+
+      function updateServiceDetails() {
+        const detailsInterval = setInterval(() => {
+          if (!coffeeBreakActive) {
+            clearInterval(detailsInterval);
+            return;
+          }
+
+          const detailsList = document.getElementById("serviceDetailsList");
+          if (!detailsList) return;
+
+          // Add new service item if progress allows
+          const currentItems = detailsList.children.length;
+          const maxItems = Math.floor(serviceProgress / 20) + 3;
+
+          if (currentItems < maxItems && currentItems < serviceItems.length) {
+            const newItem = serviceItems[currentItems];
+            const itemElement = document.createElement("div");
+            itemElement.className = "detail-item";
+            itemElement.innerHTML = `
+                        <span class="detail-icon">${newItem.icon}</span>
+                        <span class="detail-text">${newItem.text}</span>
+                        <span class="detail-price">${newItem.price}</span>
+                    `;
+
+            detailsList.appendChild(itemElement);
+
+            // Update totals
+            updateServiceTotals();
+          }
+        }, 5000);
+      }
+
+      function updateServiceTotals() {
+        const items = document.querySelectorAll(".detail-item .detail-price");
+        let total = 0;
+
+        items.forEach((item) => {
+          const price = parseInt(item.textContent.replace(/[^\d]/g, ""));
+          total += price;
+        });
+
+        const discount = Math.floor(total * 0.2);
+        const final = total - discount;
+
+        const serviceTotal = document.querySelector(".service-total");
+        if (serviceTotal) {
+          serviceTotal.innerHTML = `
+                    <span>Total: $${total.toLocaleString()}</span>
+                    <span class="discount">Descuento RODA: -$${discount.toLocaleString()} (20%)</span>
+                    <span class="final-total">Final: $${final.toLocaleString()}</span>
+                `;
+        }
+      }
+
+      function completeServiceDemo() {
+        // Show completion notification
+        setTimeout(() => {
+          alert(
+            "🎉 ¡Servicio Completado!\n\n" +
+              "✅ Cambio de aceite realizado exitosamente\n" +
+              "✅ Inspección general completada\n" +
+              "✅ Vehículo listo para entrega\n\n" +
+              "💰 Total ahorrado con RODA: $16.400\n" +
+              "⭐ ¡Gracias por usar nuestro Coffee Break!"
+          );
+        }, 2000);
+
+        // Reset demo after completion
+        setTimeout(() => {
+          resetCoffeeBreakDemo();
+        }, 8000);
+      }
+
+      function resetCoffeeBreakDemo() {
+        coffeeBreakActive = false;
+        serviceProgress = 60;
+        timeRemaining = 45;
+        currentNotificationIndex = 0;
+        currentRecommendation = 0;
+
+        // Reset UI elements
+        const progressFill = document.getElementById("progressFill");
+        const timeRemainingEl = document.getElementById("timeRemaining");
+
+        if (progressFill) progressFill.style.width = "60%";
+        if (timeRemainingEl) timeRemainingEl.textContent = "45 min";
+
+        // Reset service steps
+        const steps = document.querySelectorAll(".step");
+        steps.forEach((step, index) => {
+          step.classList.remove("completed", "active", "pending");
+          if (index === 0) step.classList.add("completed");
+          else if (index === 1) step.classList.add("active");
+          else step.classList.add("pending");
+        });
+
+        // Reset recommendations
+        document.querySelectorAll(".rec-card").forEach((card, index) => {
+          card.classList.remove("active");
+          if (index === 0) card.classList.add("active");
+        });
+      }
+
+      // Add click handlers for recommendation buttons
+      document.addEventListener("click", function (event) {
+        if (event.target.classList.contains("order-btn")) {
+          alert(
+            "☕ ¡Pedido Realizado!\n\nTu orden ha sido enviada a la cocina.\nTiempo estimado: 8-10 minutos.\n\n¡Te avisaremos cuando esté listo!"
+          );
+        } else if (event.target.classList.contains("play-btn")) {
+          alert(
+            "🎮 ¡Iniciando Juego!\n\nAbriendo Puzzle Challenge...\n\n¡Perfecto para pasar el tiempo mientras esperas!"
+          );
+        } else if (event.target.classList.contains("read-btn")) {
+          alert(
+            "📚 ¡Abriendo Lectura!\n\nRevista AutoMundo - Edición Especial\n\n¡Mantente informado sobre el mundo automotriz!"
+          );
+        }
+      });
+
+      // GPS Anti-Robo Demo Functions
+      let gpsSecurityActive = false;
+      let emergencyMode = false;
+
+      function startGPSDemo() {
+        if (gpsSecurityActive) return;
+
+        gpsSecurityActive = true;
+
+        // Show demo notification
+        alert(
+          "🛡️ ¡Demo GPS Anti-Robo Iniciado!\n\n" +
+            "• Sistema de seguridad activado\n" +
+            "• 3 estaciones policiales conectadas\n" +
+            "• Rastreo GPS en tiempo real\n" +
+            "• Botón de emergencia disponible\n\n" +
+            "¡Tu vehículo está completamente protegido!"
+        );
+
+        // Start security monitoring simulation
+        simulateSecurityMonitoring();
+
+        // Start police station updates
+        updatePoliceStations();
+
+        // Start security notifications
+        cycleSecurityNotifications();
+      }
+
+      function triggerEmergencyAlert() {
+        if (emergencyMode) return;
+
+        emergencyMode = true;
+
+        // Show emergency confirmation
+        const confirmed = confirm(
+          "🚨 ¡ALERTA DE EMERGENCIA!\n\n" +
+            "¿Confirmas que tu vehículo ha sido robado?\n\n" +
+            "✅ SÍ - Reportar a policía inmediatamente\n" +
+            "❌ NO - Cancelar alerta\n\n" +
+            "Esta acción enviará tu ubicación exacta a las autoridades."
+        );
+
+        if (confirmed) {
+          executeEmergencyProtocol();
+        } else {
+          emergencyMode = false;
+          alert(
+            "🔒 Alerta cancelada.\n\nEl sistema continúa monitoreando tu vehículo normalmente."
+          );
+        }
+      }
+
+      function executeEmergencyProtocol() {
+        // Show emergency protocol steps
+        let step = 1;
+        const emergencySteps = [
+          "📡 Activando rastreo de emergencia...",
+          "📞 Contactando estación policial más cercana...",
+          "📱 Enviando SMS de alerta al propietario...",
+          "🚔 Policía notificada - Patrulla en camino...",
+          "📍 Compartiendo ubicación en tiempo real...",
+          "✅ Protocolo de emergencia completado",
+        ];
+
+        const stepInterval = setInterval(() => {
+          if (step <= emergencySteps.length) {
+            alert(
+              `🚨 PASO ${step}/6\n\n${emergencySteps[step - 1]}\n\n${
+                step < 6 ? "Procesando..." : "¡Sistema activado exitosamente!"
+              }`
+            );
+            step++;
+          } else {
+            clearInterval(stepInterval);
+            showEmergencyCompletion();
+          }
+        }, 2000);
+      }
+
+      function showEmergencyCompletion() {
+        alert(
+          "🎯 ¡PROTOCOLO COMPLETADO!\n\n" +
+            "✅ Policía Nacional notificada\n" +
+            "✅ Patrulla despachada (ETA: 8 minutos)\n" +
+            "✅ Rastreo GPS activo\n" +
+            "✅ Propietario alertado por SMS\n\n" +
+            "📞 Número de caso: #GPS-2024-001247\n" +
+            "🚔 Unidad asignada: Patrulla 15-Alpha\n\n" +
+            "¡Tu vehículo será recuperado pronto!"
+        );
+
+        // Reset emergency mode after demo
+        setTimeout(() => {
+          emergencyMode = false;
+          alert(
+            "🔄 Demo completado.\n\nEl sistema vuelve al modo de monitoreo normal.\n\n¡Gracias por probar RODA Security!"
+          );
+        }, 5000);
+      }
+
+      function simulateSecurityMonitoring() {
+        const securityStates = [
+          {
+            status: "PROTEGIDO",
+            color: "#4CAF50",
+            message: "Sistema GPS funcionando correctamente",
+          },
+          {
+            status: "MONITOREANDO",
+            color: "#2196F3",
+            message: "Verificando perímetro de seguridad",
+          },
+          {
+            status: "ACTIVO",
+            color: "#FF9800",
+            message: "Sensores de movimiento activados",
+          },
+          {
+            status: "SEGURO",
+            color: "#4CAF50",
+            message: "Vehículo en zona segura confirmada",
+          },
+        ];
+
+        let currentState = 0;
+
+        const monitoringInterval = setInterval(() => {
+          if (!gpsSecurityActive) {
+            clearInterval(monitoringInterval);
+            return;
+          }
+
+          const state = securityStates[currentState];
+
+          // Update security status display
+          const statusElement = document.querySelector(".time-remaining");
+          if (statusElement && statusElement.textContent === "PROTEGIDO") {
+            statusElement.textContent = state.status;
+            statusElement.style.color = state.color;
+          }
+
+          currentState = (currentState + 1) % securityStates.length;
+        }, 4000);
+      }
+
+      function updatePoliceStations() {
+        const stations = document.querySelectorAll('[style*="policePulse"]');
+        let activeStation = 0;
+
+        const stationInterval = setInterval(() => {
+          if (!gpsSecurityActive) {
+            clearInterval(stationInterval);
+            return;
+          }
+
+          // Reset all stations
+          stations.forEach((station) => {
+            station.style.background = "#2196F3";
+            station.style.transform = "scale(1)";
+          });
+
+          // Highlight active station
+          if (stations[activeStation]) {
+            stations[activeStation].style.background = "#4CAF50";
+            stations[activeStation].style.transform = "scale(1.5)";
+          }
+
+          activeStation = (activeStation + 1) % stations.length;
+        }, 3000);
+      }
+
+      const securityNotifications = [
+        "Sistema GPS funcionando correctamente<br><small>3 estaciones policiales conectadas</small>",
+        "Verificando perímetro de seguridad<br><small>Sensores de movimiento activos</small>",
+        "Conexión con central de monitoreo estable<br><small>Tiempo de respuesta: 45 segundos</small>",
+        "Batería de respaldo al 100%<br><small>Autonomía: 72 horas</small>",
+        "Última verificación exitosa<br><small>Vehículo seguro en ubicación actual</small>",
+      ];
+
+      let currentSecurityNotification = 0;
+
+      function cycleSecurityNotifications() {
+        const notificationInterval = setInterval(() => {
+          if (!gpsSecurityActive) {
+            clearInterval(notificationInterval);
+            return;
+          }
+
+          const notification = document.querySelector(
+            ".smart-notification .notification-content"
+          );
+          if (notification && notification.innerHTML.includes("Sistema GPS")) {
+            notification.innerHTML =
+              securityNotifications[currentSecurityNotification];
+          }
+
+          currentSecurityNotification =
+            (currentSecurityNotification + 1) % securityNotifications.length;
+        }, 5000);
+      }
+
+      // Auto-start GPS demo after page load
+      setTimeout(() => {
+        if (window.location.hash === "#gps-antirobo") {
+          startGPSDemo();
+        }
+      }, 3000);
+
+      // Animate Hero Statistics
+      function animateCounter(elementId, start, end, duration, suffix = "") {
+        const element = document.getElementById(elementId);
+        if (!element) return;
+
+        const range = end - start;
+        const increment = range / (duration / 16);
+        let current = start;
+
+        const timer = setInterval(() => {
+          current += increment;
+          if (current >= end) {
+            current = end;
+            clearInterval(timer);
+          }
+
+          if (suffix === "$" && current >= 1000000) {
+            element.textContent = "$" + (current / 1000000).toFixed(1) + "M";
+          } else if (current >= 1000) {
+            element.textContent = Math.floor(current).toLocaleString() + suffix;
+          } else {
+            element.textContent = Math.floor(current) + suffix;
+          }
+        }, 16);
+      }
+
+      // Start counter animations after loading
+      setTimeout(() => {
+        animateCounter("vehicleCount", 0, 1247, 2000);
+        animateCounter("serviceCount", 0, 89, 1500);
+        animateCounter("savingsCount", 0, 2400000, 2500, "$");
+        animateCounter("alertCount", 0, 15432, 3000);
+      }, 4000);
+
+      // Bot Sheila Functions
+      function toggleBotChat() {
+        const chat = document.getElementById("bot-chat");
+        chat.classList.toggle("hidden");
+      }
+
+      function showRegistrationInfo() {
+        scrollToSection("afiliacion");
+        document.getElementById("bot-chat").classList.add("hidden");
+      }
+
+      function showFeatures() {
+        alert(
+          "🚀 ¡RODA tiene funciones increíbles!\n\n" +
+            "🚗 Gestión Multi-Vehículo\n" +
+            "🔔 Recordatorios Inteligentes\n" +
+            "💰 Descuentos Exclusivos\n" +
+            "📍 Localización GPS\n" +
+            "🛡️ Chip GPS Anti-Robo (¡NUEVO!)\n" +
+            "☕ Coffee Break Experience\n" +
+            "🎮 Juegos y Entretenimiento\n" +
+            "🌦️ Alertas Climáticas\n\n" +
+            "¡Explora cada sección para conocer más!"
+        );
+        document.getElementById("bot-chat").classList.add("hidden");
+      }
+
+      function showMemberships() {
+        scrollToSection("membresias");
+        document.getElementById("bot-chat").classList.add("hidden");
+      }
+
+      function showCommerce() {
+        alert(
+          "¡Perfecto! Para afiliar tu comercio:\n\n📧 Email: comercios@roda.app\n📞 Teléfono: +57 300 123 4567\n\n✅ Requisitos:\n• Documentación legal completa\n• Mínimo 2 años de experiencia\n• Personal certificado\n• Membresía desde $49.99/mes\n\n¡Te guiaremos en todo el proceso!"
+        );
+      }
+
+      // Modal Functions
+      function showLoginModal() {
+        document.getElementById("loginModal").classList.remove("hidden");
+      }
+
+      function hideLoginModal() {
+        document.getElementById("loginModal").classList.add("hidden");
+      }
+
+      function showAdminPanel() {
+        document.getElementById("adminPanel").classList.remove("hidden");
+      }
+
+      function hideAdminPanel() {
+        document.getElementById("adminPanel").classList.add("hidden");
+      }
+
+      function showUserDashboard() {
+        hideLoginModal();
+        document.getElementById("userDashboard").classList.remove("hidden");
+      }
+
+      function hideUserDashboard() {
+        document.getElementById("userDashboard").classList.add("hidden");
+      }
+
+      // Admin Functions
+      function toggleCommerce(button) {
+        if (button.textContent.trim() === "Activo") {
+          button.textContent = "Inactivo";
+          button.className =
+            "px-3 py-1 bg-red-500 text-white rounded text-xs hover:bg-red-600";
+        } else {
+          button.textContent = "Activo";
+          button.className =
+            "px-3 py-1 bg-green-500 text-white rounded text-xs hover:bg-green-600";
+        }
+      }
+
+      // Price Update Functions
+      function updatePrices() {
+        const basicPrice = document.getElementById("adminBasicPrice").value;
+        const premiumPrice = document.getElementById("adminPremiumPrice").value;
+        const commercePrice =
+          document.getElementById("adminCommercePrice").value;
+
+        // Validate prices
+        if (!basicPrice || !premiumPrice || !commercePrice) {
+          showPriceMessage(
+            "❌ Por favor, completa todos los campos de precios.",
+            "error"
+          );
+          return;
+        }
+
+        if (
+          parseFloat(basicPrice) <= 0 ||
+          parseFloat(premiumPrice) <= 0 ||
+          parseFloat(commercePrice) <= 0
+        ) {
+          showPriceMessage("❌ Los precios deben ser mayores a cero.", "error");
+          return;
+        }
+
+        if (parseFloat(premiumPrice) <= parseFloat(basicPrice)) {
+          showPriceMessage(
+            "❌ El plan Premium debe ser más caro que el Básico.",
+            "error"
+          );
+          return;
+        }
+
+        if (parseFloat(commercePrice) <= parseFloat(premiumPrice)) {
+          showPriceMessage(
+            "❌ El plan Comercios debe ser más caro que el Premium.",
+            "error"
+          );
+          return;
+        }
+
+        // Update prices in the membership section
+        document.getElementById("basicPrice").textContent =
+          "$" + parseFloat(basicPrice).toFixed(2);
+        document.getElementById("premiumPrice").textContent =
+          "$" + parseFloat(premiumPrice).toFixed(2);
+        document.getElementById("commercePrice").textContent =
+          "$" + parseFloat(commercePrice).toFixed(2);
+
+        // Show success message
+        showPriceMessage(
+          "✅ Precios actualizados exitosamente. Los cambios son visibles en la sección de membresías.",
+          "success"
+        );
+
+        // Scroll to memberships section to show changes
+        setTimeout(() => {
+          scrollToSection("membresias");
+        }, 1500);
+      }
+
+      function resetPrices() {
+        // Reset to default values
+        document.getElementById("adminBasicPrice").value = "9.99";
+        document.getElementById("adminPremiumPrice").value = "19.99";
+        document.getElementById("adminCommercePrice").value = "49.99";
+
+        // Reset display prices
+        document.getElementById("basicPrice").textContent = "$9.99";
+        document.getElementById("premiumPrice").textContent = "$19.99";
+        document.getElementById("commercePrice").textContent = "$49.99";
+
+        showPriceMessage(
+          "🔄 Precios restaurados a los valores por defecto.",
+          "info"
+        );
+      }
+
+      function showPriceMessage(message, type) {
+        const messageEl = document.getElementById("priceUpdateMessage");
+        messageEl.textContent = message;
+        messageEl.className = "mt-3 text-sm p-3 rounded-lg";
+
+        if (type === "success") {
+          messageEl.className +=
+            " bg-green-100 text-green-800 border border-green-200";
+        } else if (type === "error") {
+          messageEl.className +=
+            " bg-red-100 text-red-800 border border-red-200";
+        } else {
+          messageEl.className +=
+            " bg-blue-100 text-blue-800 border border-blue-200";
+        }
+
+        messageEl.classList.remove("hidden");
+
+        // Hide message after 5 seconds
+        setTimeout(() => {
+          messageEl.classList.add("hidden");
+        }, 5000);
+      }
+
+      // Utility Functions
+      function scrollToSection(sectionId) {
+        document.getElementById(sectionId).scrollIntoView({
+          behavior: "smooth",
+        });
+      }
+
+      // Close modals when clicking outside
+      document.addEventListener("click", function (event) {
+        const modals = ["loginModal", "adminPanel", "userDashboard"];
+        modals.forEach((modalId) => {
+          const modal = document.getElementById(modalId);
+          if (event.target === modal) {
+            modal.classList.add("hidden");
+          }
+        });
+      });
+
+      // Close bot chat when clicking outside
+      document.addEventListener("click", function (event) {
+        const botChat = document.getElementById("bot-chat");
+        const botSheila = document.getElementById("bot-sheila");
+
+        if (
+          !botSheila.contains(event.target) &&
+          !botChat.classList.contains("hidden")
+        ) {
+          botChat.classList.add("hidden");
+        }
+      });
+
+      // Smooth scrolling for navigation
+      document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
+        anchor.addEventListener("click", function (e) {
+          e.preventDefault();
+          const target = document.querySelector(this.getAttribute("href"));
+          if (target) {
+            target.scrollIntoView({
+              behavior: "smooth",
+              block: "start",
+            });
+          }
+        });
+      });
+    </script>
+    <script>
+      (function () {
+        function c() {
+          var b = a.contentDocument || a.contentWindow.document;
+          if (b) {
+            var d = b.createElement("script");
+            d.innerHTML =
+              "window.__CF$cv$params={r:'9797270246e2daf5',t:'MTc1NjkyMjQ4Ni4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";
+            b.getElementsByTagName("head")[0].appendChild(d);
+          }
+        }
+        if (document.body) {
+          var a = document.createElement("iframe");
+          a.height = 1;
+          a.width = 1;
+          a.style.position = "absolute";
+          a.style.top = 0;
+          a.style.left = 0;
+          a.style.border = "none";
+          a.style.visibility = "hidden";
+          document.body.appendChild(a);
+          if ("loading" !== document.readyState) c();
+          else if (window.addEventListener)
+            document.addEventListener("DOMContentLoaded", c);
+          else {
+            var e = document.onreadystatechange || function () {};
+            document.onreadystatechange = function (b) {
+              e(b);
+              "loading" !== document.readyState &&
+                ((document.onreadystatechange = e), c());
+            };
+          }
+        }
+      })();
+    </script>
+  </body>
+</html>
